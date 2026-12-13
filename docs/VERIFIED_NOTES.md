@@ -70,7 +70,7 @@ Sources read: NeoForge 21.1.268 + Minecraft 1.21.1 (NeoForm 20240808.144430, Moj
 
 ### P3 test results
 - GameTests (testmod, SPEC 8): 16/16 on NeoForge (`runGameTestServer`) and 16/16 on Fabric (`runGametest`): filled container → crate equals snapshot; machine with a non-extractable slot → conservation, slot kept in block parcel; drops on removal → rolled back; shared handler → both parts sealed, shared storage untouched; nested shulker; overflow chaining in the chunk column; parcel round trip; strict decode refuses unknown item / broken component / newer data version; two-phase open + creative copy refused (OPENING, then OPENED after two saves); swap; permission refusal (adventure mode); big payload in the store; count splitting (99 → 64 + 35, pearls 16/16/8); tag entry beats mod entry.
-- Crash harness: see below (filled in after the run).
+- Crash harness (`tools/crash-harness`, 320 blocks, 4 hard kills per loader, seed 777; plus NeoForge 200 blocks / 3 kills): PASS on NeoForge and Fabric — item totals and multiset hash identical after every kill and restart (kills landed both before and after a periodic save), final job packed every block (320 crates), 0 unreadable parcels. Harness bug fixed on the way: `setChunkForced` called twice for one chunk clears the dirty flag (`setDirty(changed)`), so forced chunks must be added once each.
 
 ### P3 decisions (implementation details SPEC leaves open)
 - Rollback after a drop or a failed crate placement restores the block from **B0** (exact original NBT) and discards E from memory, instead of re-inserting E through the item interface (which can refuse).
