@@ -97,6 +97,7 @@
   "movingday.pack.offer_here": "Want to pack the leaving blocks around you too?",
   "movingday.pack.progress": "Moving Day: blocks packed: %s, chunks to go: %s",
   "movingday.pack.started": "Packing started (batch %s). You will get a report when it finishes.",
+  "movingday.jobs.paused_when_empty": "No players are online: this server pauses after %s s without players, and Moving Day scans and packing wait until someone joins. To work on an empty server, set pause-when-empty-seconds=0 in server.properties.",
   "movingday.parcel.name": "Parcel: %s ×%s",
   "movingday.parcel.lore.from": "From: %s",
   "movingday.parcel.lore.block": "A block with its contents",

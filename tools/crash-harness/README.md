@@ -11,10 +11,10 @@ java tools/crash-harness/CrashHarness.java            # both loaders
 
 Run from the repository root with JDK 17+ (single-file source launch, no dependencies).
 
-What it does, per loader (`--mc 1.21.1`: NeoForge + Fabric; `--mc 1.20.1`: Forge + Fabric):
+What it does, per loader (`--mc 1.21.1` and `--mc 26.1.2`: NeoForge + Fabric; `--mc 1.20.1`: Forge + Fabric):
 
 1. Wipes and prepares `mc/<mc>/<loader>/build/crash-harness/` (flat world, RCON on a random local port with a
-   random password, `eula=true` — running it means you accept the Minecraft EULA for this dev server, a plan that
+   random password, `pause-when-empty-seconds=0` (26.x servers otherwise stop ticking without players), `eula=true` — running it means you accept the Minecraft EULA for this dev server, a plan that
    marks the testmod as leaving, and settings that slow the job to one block per tick).
 2. Starts the testmod server with `gradlew :<loader>:runCrashServer --no-daemon`, so the server JVM is a
    descendant of the harness.

@@ -23,17 +23,17 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Crash harness (SPEC 8): starts a testmod dedicated server (1.21.1 or 1.20.1), fills a field of leaving blocks, starts
+ * Crash harness (SPEC 8): starts a testmod dedicated server (1.20.1, 1.21.1 or 26.x), fills a field of leaving blocks, starts
  * {@code /movingday pack loaded}, hard-kills the whole server process tree at a random moment, restarts and checks
  * that the item totals (crates, parcels resolved, block contents, item entities) never changed. Repeats, then lets
  * the last job finish and checks that every leaving block was packed.
  *
  * <pre>
- *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.20.1] [--loader neoforge|forge|fabric|both]
+ *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.20.1|26.1.2] [--loader neoforge|forge|fabric|both]
  *                                              [--kills N] [--blocks N] [--seed S]
  * </pre>
  *
- * "both" means the two loaders of that version (1.21.1: NeoForge + Fabric; 1.20.1: Forge + Fabric).
+ * "both" means the two loaders of that version (1.21.1 and 26.x: NeoForge + Fabric; 1.20.1: Forge + Fabric).
  * Run from the repository root with JDK 17+. Uses {@code mc/<mc>/gradlew :<loader>:runCrashServer --no-daemon}
  * so the server JVM is a descendant of the harness and can be killed (TerminateProcess / SIGKILL), not stopped.
  * The game directory is {@code mc/<mc>/<loader>/build/crash-harness}; it is wiped at the start. By running this
@@ -227,6 +227,8 @@ public final class CrashHarness {
                 "generate-structures=false",
                 "spawn-protection=0",
                 "max-tick-time=-1",
+                // 1.21.2+: an empty server stops ticking after 60 s, which would freeze the job (older versions ignore it)
+                "pause-when-empty-seconds=0",
                 "view-distance=4",
                 "simulation-distance=4",
                 "sync-chunk-writes=true",

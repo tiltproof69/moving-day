@@ -104,6 +104,7 @@
   "movingday.pack.offer_here": "Chcesz spakować też znikające bloki wokół siebie?",
   "movingday.pack.progress": "Moving Day: spakowane bloki: %s, zostało chunków: %s",
   "movingday.pack.started": "Rozpoczęto pakowanie (partia %s). Po zakończeniu dostaniesz raport.",
+  "movingday.jobs.paused_when_empty": "Nikt nie jest online: serwer wstrzymuje się po %s s bez graczy, a skanowanie i pakowanie Moving Day czekają, aż ktoś dołączy. Żeby pracować na pustym serwerze, ustaw pause-when-empty-seconds=0 w server.properties.",
   "movingday.parcel.name": "Paczka: %s ×%s",
   "movingday.parcel.lore.from": "Mod: %s",
   "movingday.parcel.lore.block": "Blok razem z zawartością",
