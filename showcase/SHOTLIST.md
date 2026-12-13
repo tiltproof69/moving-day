@@ -32,13 +32,13 @@ Storage room → `[Pack my stuff]` → chests turn into named barrels → result
 |---|---|
 | Camera | `/tp @s 5.5 -60 -3 0 10` (outside, the room in the background) |
 | Setup | Save and quit to title, wait one minute, rejoin the world |
-| Capture | The card arrives about 2 s after joining: "Leaving Showcase Pack soon:", Expanded Storage (leaves in 6.0), the reason, the notice line and **[What do I have?]** **[Pack my stuff]**. Open chat (`T`) and hover **[Pack my stuff]** so its tooltip shows, then screenshot (F2) |
+| Capture | The card arrives about 2 s after joining: "Leaving Showcase Pack soon:", Iron Chests (leaves in 6.0), the reason, the notice line and **[What do I have?]** **[Pack my stuff]**. Open chat (`T`) and hover **[Pack my stuff]** so its tooltip shows, then screenshot (F2) |
 
 ## 3. A Moving Crate with its packing slip
 
 | | |
 |---|---|
-| Camera | `/tp @s 5.5 -60 5.5 0 30`, looking at the crate at 5 −60 7 (it was the diamond chest with the "tools" kit) |
+| Camera | `/tp @s 5.5 -60 5.5 0 30`, looking at the crate at 5 −60 7 (it was the Diamond Chest with the "tools" kit) |
 | Setup | After shot 1 (the room already packed) |
 | Capture A | Open the barrel; it is titled `Moving Crate: Diamond Chest from 5 -60 7`. Hover slot 0 (the packing slip) so its tooltip shows. F2 |
 | Capture B | Take the slip, close the barrel, right-click the slip to read page 1 (the item list). F2. Put the slip back |
@@ -48,7 +48,7 @@ Storage room → `[Pack my stuff]` → chests turn into named barrels → result
 | | |
 |---|---|
 | Setup | After shot 1 (your items are parcels now), or `/function movingday_showcase:build`, `/movingday pack me`, **[Confirm]** |
-| Capture | Open the inventory (`E`) and hover the parcel "Parcel: Iron Chest ×4": it shows "From: Expanded Storage", "Packed <date>" and "Right-click to open once Expanded Storage is installed". F2 |
+| Capture | Open the inventory (`E`) and hover the parcel "Parcel: Iron Chest ×4": it shows "From: Iron Chests", "Packed <date>" and "Right-click to open once Iron Chests is installed". F2 |
 
 ## 5. `/movingday scan me` with the "can't be saved" section
 
@@ -56,10 +56,10 @@ The "Can't be saved automatically" part comes from leaving items stored inside a
 
 | | |
 |---|---|
-| Setup | `/function movingday_showcase:build`. `/give @s sophisticatedstorage:shulker_box`, place it, put 2 Iron Chests (from your inventory) into it, break it and pick it up (it keeps its contents) |
+| Setup | `/function movingday_showcase:build`, then give yourself a Traveler's Backpack holding 2 Iron Chests: `/give @s travelersbackpack:standard[travelersbackpack:backpack_container=[{slot:0,item:{id:"ironchest:iron_chest",count:2}}]]` (this item format is the one the placed backpack uses, read on the test server) |
 | Command | `F3+D`, then `/movingday scan me` |
-| Capture | Open chat (`T`) so all lines show: the leaving items found (loose, in "Mixed stuff", in the ender chest), "Items: to parcel …", and under **Can't be saved automatically:** "Iron Chest ← Shulker Box". F2 |
-| Not checked yet | Whether Sophisticated Storage's shulker box item exposes its inventory to other mods. If the "can't be saved" line does not appear, use a Sophisticated Backpack instead of the shulker box (add Sophisticated Backpacks to the instance, put the 2 Iron Chests inside, keep it in your inventory) |
+| Capture | Open chat (`T`) so all lines show: the leaving items found (loose, in "Mixed stuff", in the ender chest), "Items: to parcel …", and under **Can't be saved automatically:** "Iron Chest ← Traveler's Backpack". F2 |
+| Not checked yet | Whether the backpack *item* lets other mods see inside it (checked only for the placed backpack). If the "can't be saved" line does not appear, Moving Day cannot see into it at all: film shot 5 without that section and say so in the caption |
 
 ## 6. The Markdown report in a text editor
 
@@ -74,7 +74,7 @@ The "Can't be saved automatically" part comes from leaving items stored inside a
 |---|---|
 | Layout | Editor with `config/movingday/plan.json` on the left half of the screen, Minecraft (windowed, 960×1080) on the right half |
 | Take A (clean) | `/movingday plan validate` → "The moving plan is valid." |
-| Take B (a caught mistake, recommended) | Add `{ "match": "item:expandedstorage:iron_chest", "removedIn": "6.0", "items": "swap", "replacement": "sophisticatedstorage:chestt" }` to `leaving`, run `/movingday plan reload` and `/movingday plan validate`: the error for the unknown replacement shows, and the entry falls back to `parcel`. Screenshot both windows. Undo the change afterwards |
+| Take B (a caught mistake, recommended) | Add `{ "match": "item:ironchest:gold_chest", "removedIn": "6.0", "items": "swap", "replacement": "sophisticatedstorage:chestt" }` to `leaving`, run `/movingday plan reload` and `/movingday plan validate`: the error for the unknown replacement shows, and the entry falls back to `parcel`. Screenshot both windows. Undo the change afterwards |
 
 ## Optional
 

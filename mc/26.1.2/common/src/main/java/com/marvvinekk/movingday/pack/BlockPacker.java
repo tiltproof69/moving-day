@@ -317,6 +317,7 @@ public final class BlockPacker {
         }
         b.containers++;
         b.itemsPacked += mE.total();
+        b.keptInBlocks += Stacks.multiset(r, reg).total();
         return Result.of(Outcome.PACKED);
     }
 

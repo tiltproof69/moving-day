@@ -21,11 +21,22 @@ import java.util.Map;
  * @param conservationOk  every block passed {@code S == E + R}
  * @param topItems        (display name, count), largest first
  * @param places          notable positions: crates, sealed, left in place
+ * @param keptInBlocks    items a packed block would not release: they stay inside its block parcel (conservation
+ *                        counted them), so the card says so instead of only "0 items lost"
  */
 public record BatchSummary(String batchId, String scope, String actor, Instant started, Instant finished,
                            long itemsPacked, int containers, int crates, int sealed, int leftInPlace, int partial,
                            int itemParcels, int itemSwaps, long lost, boolean conservationOk,
-                           List<TopItem> topItems, List<Place> places) {
+                           List<TopItem> topItems, List<Place> places, long keptInBlocks) {
+    /** Without {@code keptInBlocks} (0): summaries saved by older builds, and tests. */
+    public BatchSummary(String batchId, String scope, String actor, Instant started, Instant finished,
+                        long itemsPacked, int containers, int crates, int sealed, int leftInPlace, int partial,
+                        int itemParcels, int itemSwaps, long lost, boolean conservationOk,
+                        List<TopItem> topItems, List<Place> places) {
+        this(batchId, scope, actor, started, finished, itemsPacked, containers, crates, sealed, leftInPlace, partial,
+                itemParcels, itemSwaps, lost, conservationOk, topItems, places, 0L);
+    }
+
     public record TopItem(String name, long count) {
     }
 
@@ -54,7 +65,7 @@ public record BatchSummary(String batchId, String scope, String actor, Instant s
                 "itemsPacked", itemsPacked, "containers", (long) containers, "crates", (long) crates,
                 "sealed", (long) sealed, "leftInPlace", (long) leftInPlace, "partial", (long) partial,
                 "itemParcels", (long) itemParcels, "itemSwaps", (long) itemSwaps, "lost", lost,
-                "conservationOk", conservationOk, "top", top, "places", pl);
+                "conservationOk", conservationOk, "top", top, "places", pl, "keptInBlocks", keptInBlocks);
     }
 
     @SuppressWarnings("unchecked")
@@ -84,7 +95,7 @@ public record BatchSummary(String batchId, String scope, String actor, Instant s
                 (int) num(o.get("containers")), (int) num(o.get("crates")), (int) num(o.get("sealed")),
                 (int) num(o.get("leftInPlace")), (int) num(o.get("partial")), (int) num(o.get("itemParcels")),
                 (int) num(o.get("itemSwaps")), num(o.get("lost")), Boolean.TRUE.equals(o.get("conservationOk")),
-                top, places);
+                top, places, num(o.get("keptInBlocks")));
     }
 
     private static long num(Object o) {

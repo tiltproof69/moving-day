@@ -40,6 +40,9 @@ integrated server runs it).
 
 Files are named `movingday-<loader>-<minecraft>-<version>.jar`. The Fabric builds need Fabric API.
 
+**Tested with real mods** on 1.21.1 NeoForge: Iron Chests, Sophisticated Storage, Storage Drawers, Create, Mekanism
+and Traveler's Backpack, every item accounted for. Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+
 ## Quick start
 
 **Pack author or server owner:** add `config/movingday/plan.json` to the pack.
@@ -50,7 +53,7 @@ Files are named `movingday-<loader>-<minecraft>-<version>.jar`. The Fabric build
   "formatVersion": 1,
   "pack": { "name": "My Pack", "version": "5.3" },
   "leaving": [
-    { "match": "mod:expandedstorage", "removedIn": "6.0",
+    { "match": "mod:ironchest", "removedIn": "6.0",
       "reason": "Replaced by Sophisticated Storage",
       "blocks": "pack", "items": "parcel" }
   ]
@@ -63,7 +66,7 @@ Ship that version first, give players time to pack, then remove the mod in 6.0. 
 **Removing a mod from your own world** (operator, or cheats on in singleplayer):
 
 ```
-/movingday plan add mod expandedstorage
+/movingday plan add mod ironchest
 /movingday scan loaded
 /movingday pack loaded
 /movingday pack me

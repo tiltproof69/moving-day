@@ -11,16 +11,16 @@ and remove the mod in a later version. Moving Day can only move things while the
 
 ## 1. Remove a storage mod
 
-You are replacing Expanded Storage with Sophisticated Storage in pack version 6.0.
+You are replacing Iron Chests with Sophisticated Storage in pack version 6.0.
 
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
   "formatVersion": 1,
   "pack": { "name": "My Pack", "version": "5.3" },
-  "notice": "Expanded Storage leaves in 6.0. Click [Pack my stuff] or ask an admin.",
+  "notice": "Iron Chests leaves in 6.0. Click [Pack my stuff] or ask an admin.",
   "leaving": [
-    { "match": "mod:expandedstorage", "removedIn": "6.0",
+    { "match": "mod:ironchest", "removedIn": "6.0",
       "reason": "Replaced by Sophisticated Storage",
       "blocks": "pack", "items": "parcel",
       "message": "Your chests become labelled barrels; nothing is lost." }
@@ -28,7 +28,7 @@ You are replacing Expanded Storage with Sophisticated Storage in pack version 6.
 }
 ```
 
-What players get: a login card with the reason and two buttons; `[Pack my stuff]` parcels their Expanded Storage
+What players get: a login card with the reason and two buttons; `[Pack my stuff]` parcels their Iron Chests
 items and offers `pack here` for chests around them (blocks they could break, radius `playerRadius`).
 
 What the admin does before 6.0:
@@ -140,7 +140,7 @@ For servers with many players and a large world, let Moving Day work in the back
   "formatVersion": 1,
   "pack": { "name": "Big Pack", "version": "10.4" },
   "leaving": [
-    { "match": "mod:expandedstorage", "removedIn": "11.0", "blocks": "pack", "items": "parcel" },
+    { "match": "mod:ironchest", "removedIn": "11.0", "blocks": "pack", "items": "parcel" },
     { "match": "mod:hyperbox", "removedIn": "11.0", "blocks": "warn", "items": "keep",
       "message": "Empty your Hyperboxes by hand: their contents live in another dimension." }
   ],

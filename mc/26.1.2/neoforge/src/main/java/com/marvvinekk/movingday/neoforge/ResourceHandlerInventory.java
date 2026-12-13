@@ -12,22 +12,30 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
  * NeoForge 26.x {@code ResourceHandler<ItemResource>} (R2 A1 step 2). Extraction runs inside one root
  * {@link Transaction}: commit applies it, closing without commit restores the handler exactly, so rollback never
  * leaves leftovers.
+ *
+ * <p>The side-less handler ({@code primary}) is what the block shows as a whole: it gives the identity and every
+ * snapshot, so conservation compares against all of its contents. Some mods (Mekanism) make that handler
+ * read-only and only let items out through a side. When the primary handler still holds items after extracting
+ * from it, the side handlers are tried as well, in the same transaction: every handler's journal joins it, so one
+ * close still reverts all of them.
  */
 final class ResourceHandlerInventory implements BlockInventory {
-    private final ResourceHandler<ItemResource> handler;
+    private final ResourceHandler<ItemResource> primary;
+    private final List<ResourceHandler<ItemResource>> sides;
 
-    ResourceHandlerInventory(ResourceHandler<ItemResource> handler) {
-        this.handler = handler;
+    ResourceHandlerInventory(ResourceHandler<ItemResource> primary, List<ResourceHandler<ItemResource>> sides) {
+        this.primary = primary;
+        this.sides = List.copyOf(sides);
     }
 
     @Override
     public Object identity() {
-        return handler;
+        return primary;
     }
 
     @Override
     public List<ItemStack> contents() {
-        return read(handler);
+        return read(primary);
     }
 
     static List<ItemStack> read(ResourceHandler<ItemResource> handler) {
@@ -60,6 +68,17 @@ final class ResourceHandlerInventory implements BlockInventory {
             @Override
             public List<ItemStack> extractAll() {
                 List<ItemStack> out = new ArrayList<>();
+                extractFrom(primary, out);
+                for (ResourceHandler<ItemResource> side : sides) {
+                    if (read(primary).isEmpty()) {
+                        break;
+                    }
+                    extractFrom(side, out);
+                }
+                return out;
+            }
+
+            private void extractFrom(ResourceHandler<ItemResource> handler, List<ItemStack> out) {
                 for (int i = 0; i < handler.size(); i++) {
                     ItemResource r = handler.getResource(i);
                     long amount = handler.getAmountAsLong(i);
@@ -69,12 +88,11 @@ final class ResourceHandlerInventory implements BlockInventory {
                     int got = handler.extract(i, r, (int) Math.min(amount, Integer.MAX_VALUE), tx);
                     add(out, r, got);
                 }
-                return out;
             }
 
             @Override
             public List<ItemStack> contents() {
-                return read(handler);
+                return read(primary);
             }
 
             @Override

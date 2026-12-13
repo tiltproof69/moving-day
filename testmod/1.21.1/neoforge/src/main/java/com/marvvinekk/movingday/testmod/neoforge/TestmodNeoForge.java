@@ -33,8 +33,44 @@ public final class TestmodNeoForge {
     }
 
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TestmodContent.machineType, (be, side) -> machine(be));
+        // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TestmodContent.machineType,
+                (be, side) -> side == null ? readOnly(machine(be)) : machine(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TestmodContent.sharedType, (be, side) -> SHARED_HANDLER);
+    }
+
+    private static IItemHandler readOnly(IItemHandler h) {
+        return new IItemHandler() {
+            @Override
+            public int getSlots() {
+                return h.getSlots();
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return h.getStackInSlot(slot);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return stack;
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return h.getSlotLimit(slot);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return false;
+            }
+        };
     }
 
     private static IItemHandler machine(MachineBlockEntity be) {

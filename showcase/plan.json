@@ -4,10 +4,10 @@
   "pack": { "name": "Showcase Pack", "version": "5.3" },
   "notice": "Back up your base before 6.0. Questions? Ask in #help.",
   "leaving": [
-    { "match": "mod:expandedstorage", "removedIn": "6.0",
+    { "match": "mod:ironchest", "removedIn": "6.0",
       "reason": "Replaced by Sophisticated Storage",
       "blocks": "pack", "items": "parcel",
-      "message": "Your chests become labelled barrels; nothing is lost." }
+      "message": "Your Iron Chests become labelled barrels; nothing is lost." }
   ],
   "reminders": { "onLogin": true, "cooldownMinutes": 1 }
 }

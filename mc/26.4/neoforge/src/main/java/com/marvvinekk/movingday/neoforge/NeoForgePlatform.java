@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -61,7 +62,18 @@ final class NeoForgePlatform implements Platform {
     @Nullable
     public BlockInventory findBlockInventory(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
         ResourceHandler<ItemResource> h = level.getCapability(Capabilities.Item.BLOCK, pos, state, be, null);
-        return h == null ? null : new ResourceHandlerInventory(h);
+        if (h == null) {
+            return null;
+        }
+        // Side handlers, for mods whose side-less handler is read-only (see ResourceHandlerInventory).
+        List<ResourceHandler<ItemResource>> sides = new ArrayList<>();
+        for (Direction d : Direction.values()) {
+            ResourceHandler<ItemResource> s = level.getCapability(Capabilities.Item.BLOCK, pos, state, be, d);
+            if (s != null && s != h && sides.stream().noneMatch(x -> x == s)) {
+                sides.add(s);
+            }
+        }
+        return new ResourceHandlerInventory(h, sides);
     }
 
     @Override

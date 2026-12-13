@@ -265,10 +265,35 @@ Results: `publishMods` dry run and `publishInfo` on all nine version × loader p
   @s enderchest.N`) worked and `/movingday scan me` counted loose, shulker-nested and ender-chest items.
 - A vanilla client cannot join a server running the testmod (it registers blocks): disconnect while decoding
   `level_chunk_with_light`. Expected; Moving Day itself registers nothing.
-- Not verified: the Expanded Storage and Sophisticated Storage block/item ids in `build.mcfunction`, whether
-  Expanded Storage block entities are vanilla `Container`s, and whether Sophisticated Storage's shulker box item
-  exposes `Capabilities.ItemHandler.ITEM` (shot 5). Those mods were not downloaded. `showcase/README.md` and
-  `SHOTLIST.md` say so and give fallbacks.
+- The Expanded Storage ids first used in `build.mcfunction` could not be verified: Expanded Storage is no longer on
+  CurseForge or Modrinth for 1.21.1 (only a 1.20.1 Forge fork and an unrelated Fabric remake), so the showcase now uses
+  Iron Chests (see "Real-mod compatibility" below). Deviation from SPEC §1, which names Expanded Storage as the hero.
 - Docs quote real strings from `en_us.json`: crate names are `Moving Crate: <block> from x y z` (SPEC §3's
   "·" form is not what the code writes); parcel lore is "From:", "Packed <date>", "Right-click to open once … is
   installed".
+
+## Real-mod compatibility (1.21.1 NeoForge 21.1.268)
+
+- Test server: `:neoforge:runCompatServer` (game dir `runs/compat-server`, gitignored; jars in its `mods/`, never
+  shipped). Iron Chests 1.21-neoforge-16.0.7 (CurseForge file 5491156), Sophisticated Storage 1.6.28 + Core 1.5.49,
+  Sophisticated Backpacks 3.26.27, Storage Drawers 13.11.4, Create 6.0.10, Mekanism 10.7.19.85, Traveler's Backpack
+  10.1.42 (Modrinth, SHA-512 checked). Results and method: docs/COMPATIBILITY.md.
+- Iron Chests declares `minecraft [1.21,1.21.1)` in its mods.toml but loads on 1.21.1 without a warning.
+- Mekanism: `getCapability(ItemHandler.BLOCK, …, null)` returns a read-only view (journal: S = R, E empty); items
+  only come out per side. Placed Sophisticated backpacks have no block item: left in place (`no_item`).
+- Traveler's Backpack placed-block data keeps items in the `travelersbackpack:backpack_container` component
+  (`[{slot,item}]`), settable with `/data merge`.
+
+## Side handlers (Mekanism fix)
+
+- NeoForge 1.21.1: `level.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, be, d)` for the six `Direction`s;
+  extraction per side only while the side-less view still shows items; rollback per handler and slot. Without the fix
+  `machineLockedSlot` (testmod machine now read-only without a side) failed ("loose items {}"); with it 16/16 on
+  NeoForge and Fabric. Real Mekanism bins and personal chest: 678/678 items moved, block parcels empty.
+- Reports: `BatchSummary.keptInBlocks` (items a packed block kept, i.e. R) is printed on the card and in the Markdown
+  report when above 0.
+
+- Forge 1.20.1 (47.4.29): `be.getCapability(ForgeCapabilities.ITEM_HANDLER, side).resolve().orElse(null)` for `null` and the six `Direction`s (compiled). Testmod machine now attaches a read-only handler for `side == null` and the locked-slot handler for every side. Without the fix `machineLockedSlot` failed ("loose items {}"); with it all 16 Forge GameTests passed, Fabric `runGametest` 16/16 too.
+- Forge 1.19.2: same API and testmod change. Without the fix `machineLockedSlot` failed ("loose items {}"); with it all 16 GameTests passed.
+- NeoForge 26.1.2 (26.1.2.130): `level.getCapability(Capabilities.Item.BLOCK, pos, state, be, d)` for the six `Direction`s; side handlers extract in the same root `Transaction` as the primary (`Transaction.close` reverts every `SnapshotJournal` in its `journalsToClose`, l.179 and l.205-228), so rollback stays exact. Testmod side-less handler = read-only `DelegatingResourceHandler`. Without the fix `machineLockedSlot` failed ("loose items {}"); with it NeoForge and Fabric 17/17.
+- NeoForge 26.4 (26.4.0.25-beta): same API and code (`Transaction`, `SnapshotJournal`, `ResourceHandler` unchanged from 26.1.2). Without the fix `machineLockedSlot` failed ("loose items {}"); with it NeoForge and Fabric 17/17.

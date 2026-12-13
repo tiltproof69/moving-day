@@ -59,7 +59,18 @@ final class NeoForgePlatform implements Platform {
     @Nullable
     public BlockInventory findBlockInventory(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
         IItemHandler h = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, be, null);
-        return h == null ? null : new ItemHandlerInventory(h);
+        if (h == null) {
+            return null;
+        }
+        // Side handlers, for mods whose side-less handler is read-only (see ItemHandlerInventory).
+        List<IItemHandler> sides = new ArrayList<>();
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+            IItemHandler s = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, be, d);
+            if (s != null && s != h && sides.stream().noneMatch(x -> x == s)) {
+                sides.add(s);
+            }
+        }
+        return new ItemHandlerInventory(h, sides);
     }
 
     @Override

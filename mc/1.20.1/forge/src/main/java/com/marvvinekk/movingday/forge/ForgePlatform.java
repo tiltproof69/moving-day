@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +54,10 @@ final class ForgePlatform implements Platform {
         return FMLPaths.CONFIGDIR.get();
     }
 
-    /** R2 A6: {@code be.getCapability(ForgeCapabilities.ITEM_HANDLER, null)}; only block entities carry capabilities. */
+    /**
+     * R2 A6: {@code be.getCapability(ForgeCapabilities.ITEM_HANDLER, null)}; only block entities carry capabilities.
+     * The six side handlers are added for mods whose side-less handler is read-only (see ItemHandlerInventory).
+     */
     @Override
     @Nullable
     public BlockInventory findBlockInventory(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
@@ -61,7 +65,17 @@ final class ForgePlatform implements Platform {
             return null;
         }
         IItemHandler h = be.getCapability(ForgeCapabilities.ITEM_HANDLER, null).resolve().orElse(null);
-        return h == null ? null : new ItemHandlerInventory(h);
+        if (h == null) {
+            return null;
+        }
+        List<IItemHandler> sides = new ArrayList<>();
+        for (Direction d : Direction.values()) {
+            IItemHandler s = be.getCapability(ForgeCapabilities.ITEM_HANDLER, d).resolve().orElse(null);
+            if (s != null && s != h && sides.stream().noneMatch(x -> x == s)) {
+                sides.add(s);
+            }
+        }
+        return new ItemHandlerInventory(h, sides);
     }
 
     @Override

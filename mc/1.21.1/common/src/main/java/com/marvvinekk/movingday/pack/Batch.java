@@ -49,6 +49,7 @@ public final class Batch implements AutoCloseable {
     int partial;
     int itemParcels;
     int itemSwaps;
+    long keptInBlocks;
     boolean conservationOk = true;
     int blocksDone;
     final Multiset packed = Multiset.of();
@@ -100,7 +101,7 @@ public final class Batch implements AutoCloseable {
             top.add(new BatchSummary.TopItem(names.getOrDefault(e.getKey(), e.getKey()), e.getValue()));
         }
         return new BatchSummary(id, scope, actorName, started, finished, itemsPacked, containers, crates, sealed, left,
-                partial, itemParcels, itemSwaps, 0, conservationOk, top, places);
+                partial, itemParcels, itemSwaps, 0, conservationOk, top, places, keptInBlocks);
     }
 
     /** Writes the end record (with the summary) and closes the journal. */

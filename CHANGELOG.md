@@ -14,6 +14,9 @@ First public test build.
   block is only removed after its contents are safely stored.
 - `/movingday scan`, `/movingday pack`, `/movingday unpack`, `/movingday report` and op tools for plans, recovery
   and clean-up.
+- Tested with real storage mods on 1.21.1 NeoForge: Iron Chests, Sophisticated Storage, Storage Drawers, Create,
+  Mekanism and Traveler's Backpack (results in `docs/COMPATIBILITY.md`). Blocks that only release items through a
+  side (Mekanism) are emptied too, and reports say when items stay inside a packed block.
 - Messages in English and Polish, chosen per player from the client language.
 - Builds for Minecraft 1.19.2 (Forge), 1.20.1 (Forge, Fabric), 1.21.1 (NeoForge, Fabric), 26.1.2 (NeoForge,
   Fabric) and 26.4 (Fabric, NeoForge beta).

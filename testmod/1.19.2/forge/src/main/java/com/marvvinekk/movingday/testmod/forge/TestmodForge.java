@@ -44,18 +44,54 @@ public final class TestmodForge {
     private static void onAttach(AttachCapabilitiesEvent<BlockEntity> event) {
         if (event.getObject() instanceof MachineBlockEntity m) {
             // Capabilities are attached inside the block entity constructor, before its fields exist: build lazily.
-            event.addCapability(TestmodContent.id("items"), provider(() -> machine(m)));
+            // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
+            event.addCapability(TestmodContent.id("items"), provider(() -> readOnly(machine(m)), () -> machine(m)));
         } else if (event.getObject() instanceof SharedBlockEntity) {
-            event.addCapability(TestmodContent.id("items"), provider(() -> SHARED_HANDLER));
+            event.addCapability(TestmodContent.id("items"), provider(() -> SHARED_HANDLER, () -> SHARED_HANDLER));
         }
     }
 
-    private static ICapabilityProvider provider(NonNullSupplier<IItemHandler> handler) {
-        LazyOptional<IItemHandler> opt = LazyOptional.of(handler);
+    private static ICapabilityProvider provider(NonNullSupplier<IItemHandler> sideless, NonNullSupplier<IItemHandler> sided) {
+        LazyOptional<IItemHandler> none = LazyOptional.of(sideless);
+        LazyOptional<IItemHandler> any = LazyOptional.of(sided);
         return new ICapabilityProvider() {
             @Override
             public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-                return ForgeCapabilities.ITEM_HANDLER.orEmpty(cap, opt);
+                return ForgeCapabilities.ITEM_HANDLER.orEmpty(cap, side == null ? none : any);
+            }
+        };
+    }
+
+    private static IItemHandler readOnly(IItemHandler h) {
+        return new IItemHandler() {
+            @Override
+            public int getSlots() {
+                return h.getSlots();
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                return h.getStackInSlot(slot);
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                return stack;
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return h.getSlotLimit(slot);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return false;
             }
         };
     }

@@ -37,6 +37,10 @@ public final class ReportText {
                     t.plural("movingday.report.sealed", s.sealed(), t.number(s.sealed())),
                     t.plural("movingday.report.left", s.leftInPlace() + s.partial(), t.number(s.leftInPlace() + s.partial()))));
         }
+        if (s.keptInBlocks() > 0) {
+            sb.append(' ').append(t.get("movingday.report.kept_in_blocks",
+                    t.plural("movingday.report.items", s.keptInBlocks(), t.number(s.keptInBlocks()))));
+        }
         return sb.toString();
     }
 
@@ -58,6 +62,7 @@ public final class ReportText {
         row(md, t.get("movingday.report.md.item_swaps"), t.number(s.itemSwaps()));
         row(md, t.get("movingday.report.md.sealed"), t.number(s.sealed()));
         row(md, t.get("movingday.report.md.left"), t.number(s.leftInPlace() + s.partial()));
+        row(md, t.get("movingday.report.md.kept_in_blocks"), t.number(s.keptInBlocks()));
         row(md, t.get("movingday.report.md.lost"), t.number(s.lost()));
         md.append('\n');
 

@@ -65,10 +65,42 @@ public final class TestmodNeoForge {
     }
 
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.machineType, (be, side) -> machine(be));
+        // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
+        event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.machineType,
+                (be, side) -> side == null ? readOnly(machine(be)) : machine(be));
         // VanillaContainerWrapper.of caches per container: every part of the shared multiblock gets the same handler
         event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.sharedType,
                 (be, side) -> VanillaContainerWrapper.of(SharedBlockEntity.SHARED));
+    }
+
+    /** Shows the same slots but refuses every insert and extract. */
+    private static ResourceHandler<ItemResource> readOnly(ResourceHandler<ItemResource> h) {
+        return new DelegatingResourceHandler<>(h) {
+            @Override
+            public boolean isValid(int index, ItemResource resource) {
+                return false;
+            }
+
+            @Override
+            public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                return 0;
+            }
+
+            @Override
+            public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+                return 0;
+            }
+
+            @Override
+            public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+                return 0;
+            }
+
+            @Override
+            public int extract(ItemResource resource, int amount, TransactionContext transaction) {
+                return 0;
+            }
+        };
     }
 
     private static ResourceHandler<ItemResource> machine(MachineBlockEntity be) {

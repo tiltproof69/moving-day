@@ -36,6 +36,13 @@ neoForge {
             gameDirectory = file('runs/server')
             loadedMods = [mods.movingday]
         }
+        // Dedicated server with Moving Day plus real third-party mods dropped into runs/compat-server/mods
+        // (gitignored, never shipped), for the compatibility check in docs/COMPATIBILITY.md.
+        compatServer {
+            server()
+            gameDirectory = file('runs/compat-server')
+            loadedMods = [mods.movingday]
+        }
         // Dedicated server with the testmod, for manual testing.
         testmodServer {
             server()

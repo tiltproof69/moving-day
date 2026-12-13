@@ -63,6 +63,23 @@ class ReportAndTranslationsTest {
     }
 
     @Test
+    void itemsKeptInsideBlocksAreNamed() throws Exception {
+        BatchSummary s = new BatchSummary("b", "loaded", "op", null, null, 15, 1, 1, 0, 0, 0, 0, 0, 0, true,
+                List.of(), List.of(), 1);
+        String en = ReportText.cardLine(s, Translations.forLanguage("en_us"));
+        assertTrue(en.endsWith("0 items lost. Kept inside the packed blocks: 1 item (they come back only if the mod is "
+                + "installed again)."), en);
+        String pl = ReportText.cardLine(s, Translations.forLanguage("pl_pl"));
+        assertTrue(pl.endsWith("Bloki zatrzymały w sobie 1 przedmiot – wrócą tylko po ponownym zainstalowaniu moda."), pl);
+        assertFalse(ReportText.cardLine(clean(), Translations.forLanguage("en_us")).contains("Kept inside"));
+        assertTrue(ReportText.markdown(s, Translations.forLanguage("en_us"), ZoneOffset.UTC)
+                .contains("| Items kept inside packed blocks | 1 |"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> json = (Map<String, Object>) Json.parse(Json.write(s.toJson()));
+        assertEquals(s, BatchSummary.fromJson(json));
+    }
+
+    @Test
     void markdownEscapesAndRoundTrips() throws Exception {
         String md = ReportText.markdown(clean(), Translations.forLanguage("en_us"), ZoneOffset.UTC);
         assertTrue(md.startsWith("# Moving Day report — batch 20261213-020000-abcd\n"));
