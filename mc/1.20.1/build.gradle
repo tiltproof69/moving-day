@@ -1,0 +1,6 @@
+plugins {
+    // Remapping Loom (R2 A12). Loom >= 1.19 needs Gradle on JDK 25.
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+    // MDG Legacy: MinecraftForge 1.17-1.20.1, reobfJar to SRG.
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150' apply false
+}

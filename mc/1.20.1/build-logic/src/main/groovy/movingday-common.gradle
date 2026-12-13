@@ -1,0 +1,95 @@
+// Convention shared by common/ and every loader project of this Minecraft version.
+plugins {
+    id 'java-library'
+}
+
+// ---- Shared metadata from the repository root (mod.properties) ----
+def repoRoot = rootProject.projectDir.toPath().resolve('../..').normalize().toFile()
+def shared = new Properties()
+new File(repoRoot, 'mod.properties').withReader('UTF-8') { shared.load(it) }
+shared.each { k, v -> project.ext.set(k as String, v) }
+project.ext.set('repoRoot', repoRoot)
+group = shared.getProperty('group')
+version = shared.getProperty('mod_version')
+
+base {
+    // Release jars: movingday-<loader>-<mc>-<version>.jar
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = (java_version as int)
+}
+
+// ---- core/ is compiled INTO every jar (SPEC 7.1): no Jar-in-Jar, no relocation needed ----
+sourceSets.main.java.srcDir(new File(repoRoot, 'core/src/main/java'))
+sourceSets.main.resources.srcDir(new File(repoRoot, 'core/src/main/resources'))
+
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepositories(
+                // NeoForge's maven mirrors Parchment; listed first (maven.parchmentmc.org timed out on 2026-12-13).
+                maven {
+                    name = 'NeoForge'
+                    url = 'https://maven.neoforged.net/releases'
+                },
+                maven {
+                    name = 'ParchmentMC'
+                    url = 'https://maven.parchmentmc.org/'
+                }
+        )
+        filter { includeGroup('org.parchmentmc.data') }
+    }
+}
+
+tasks.withType(Jar).configureEach {
+    from(new File(repoRoot, 'LICENSE')) {
+        rename { "${it}_${mod_id}" }
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_name,
+                'Specification-Vendor'  : mod_author,
+                'Specification-Version' : project.version,
+                'Implementation-Title'  : "${mod_id}-${project.name}",
+                'Implementation-Version': project.version,
+                'Implementation-Vendor' : mod_author,
+                'Built-On-Minecraft'    : minecraft_version
+        ])
+    }
+}
+
+processResources {
+    def expandProps = [
+            'version'                      : project.version,
+            'minecraft_version'            : minecraft_version,
+            'minecraft_version_range'      : minecraft_version_range,
+            'fabric_loader_min'            : project.findProperty('fabric_loader_min') ?: '',
+            'mod_name'                     : mod_name,
+            'mod_author'                   : mod_author,
+            'mod_id'                       : mod_id,
+            'license'                      : license,
+            'description'                  : shared.getProperty('description'),
+            'forge_version'                : project.findProperty('forge_version') ?: '',
+            'forge_loader_version_range'   : project.findProperty('forge_loader_version_range') ?: '',
+            'java_version'                 : java_version
+    ]
+    inputs.properties(expandProps)
+    filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand expandProps
+    }
+    // Mod icon (the one from assets/, also used for CurseForge/Modrinth).
+    from(new File(repoRoot, 'assets/moving-day-icon-400.png')) {
+        rename { "${mod_id}.png" }
+    }
+}

@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "MIT"
+
+[[mods]]
+modId = "movingday_testmod"
+version = "0.0.0"
+displayName = "Moving Day Testmod"
+description = '''A tiny "leaving" mod used by Moving Day's dev runs and GameTests. Never shipped.'''
+
+[[dependencies.movingday_testmod]]
+modId = "movingday"
+mandatory = true
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

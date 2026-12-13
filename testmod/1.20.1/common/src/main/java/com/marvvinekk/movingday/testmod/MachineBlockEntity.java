@@ -1,0 +1,50 @@
+package com.marvvinekk.movingday.testmod;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * A machine: slot 0 input, slot 1 output, slot 2 "catalyst" that the loader item interface can insert into but
+ * never extract from (SPEC 7.1). The block entity itself is not a {@code Container}.
+ */
+public class MachineBlockEntity extends BlockEntity {
+    public static final int LOCKED_SLOT = 2;
+
+    public final SimpleContainer inv = new SimpleContainer(3) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            MachineBlockEntity.this.setChanged();
+        }
+    };
+
+    public MachineBlockEntity(BlockPos pos, BlockState state) {
+        super(TestmodContent.machineType, pos, state);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag, items);
+        for (int i = 0; i < 3; i++) {
+            inv.setItem(i, items.get(i));
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
+        for (int i = 0; i < 3; i++) {
+            items.set(i, inv.getItem(i));
+        }
+        ContainerHelper.saveAllItems(tag, items);
+    }
+}

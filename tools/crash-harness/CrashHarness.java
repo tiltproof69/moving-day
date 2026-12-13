@@ -23,18 +23,20 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Crash harness (SPEC 8): starts the 1.21.1 testmod dedicated server, fills a field of leaving blocks, starts
+ * Crash harness (SPEC 8): starts a testmod dedicated server (1.21.1 or 1.20.1), fills a field of leaving blocks, starts
  * {@code /movingday pack loaded}, hard-kills the whole server process tree at a random moment, restarts and checks
  * that the item totals (crates, parcels resolved, block contents, item entities) never changed. Repeats, then lets
  * the last job finish and checks that every leaving block was packed.
  *
  * <pre>
- *   java tools/crash-harness/CrashHarness.java [--loader neoforge|fabric|both] [--kills N] [--blocks N] [--seed S]
+ *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.20.1] [--loader neoforge|forge|fabric|both]
+ *                                              [--kills N] [--blocks N] [--seed S]
  * </pre>
  *
- * Run from the repository root with JDK 17+. Uses {@code mc/1.21.1/gradlew :<loader>:runCrashServer --no-daemon}
+ * "both" means the two loaders of that version (1.21.1: NeoForge + Fabric; 1.20.1: Forge + Fabric).
+ * Run from the repository root with JDK 17+. Uses {@code mc/<mc>/gradlew :<loader>:runCrashServer --no-daemon}
  * so the server JVM is a descendant of the harness and can be killed (TerminateProcess / SIGKILL), not stopped.
- * The game directory is {@code mc/1.21.1/<loader>/build/crash-harness}; it is wiped at the start. By running this
+ * The game directory is {@code mc/<mc>/<loader>/build/crash-harness}; it is wiped at the start. By running this
  * you accept the Minecraft EULA for that dev server (eula.txt is written with eula=true).
  * Exit code 0 = all checks passed.
  */
@@ -68,26 +70,28 @@ public final class CrashHarness {
     private Process server;
     private int launch;
 
-    CrashHarness(Path repo, String loader, int kills, int blocks, long seed) throws IOException {
+    CrashHarness(Path repo, String mc, String loader, int kills, int blocks, long seed) throws IOException {
         this.repo = repo;
         this.loader = loader;
-        this.mcDir = repo.resolve("mc/1.21.1");
+        this.mcDir = repo.resolve("mc").resolve(mc);
         this.gameDir = mcDir.resolve(loader).resolve("build/crash-harness");
         this.random = new Random(seed);
         this.kills = kills;
         this.blocks = blocks;
         Files.createDirectories(gameDir.getParent());
         this.report = new PrintWriter(Files.newBufferedWriter(gameDir.getParent().resolve("crash-harness-report.txt")), true);
-        log("crash harness: loader=" + loader + " kills=" + kills + " blocks=" + blocks + " seed=" + seed);
+        log("crash harness: mc=" + mc + " loader=" + loader + " kills=" + kills + " blocks=" + blocks + " seed=" + seed);
     }
 
     public static void main(String[] args) throws Exception {
+        String mc = "1.21.1";
         String loader = "both";
         int kills = 4;
         int blocks = 240;
         long seed = System.nanoTime();
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
+                case "--mc" -> mc = args[++i];
                 case "--loader" -> loader = args[++i];
                 case "--kills" -> kills = Integer.parseInt(args[++i]);
                 case "--blocks" -> blocks = Integer.parseInt(args[++i]);
@@ -99,14 +103,15 @@ public final class CrashHarness {
             }
         }
         Path repo = Path.of("").toAbsolutePath();
-        if (!Files.exists(repo.resolve("mc/1.21.1/settings.gradle"))) {
-            System.err.println("run from the repository root");
+        if (!Files.exists(repo.resolve("mc").resolve(mc).resolve("settings.gradle"))) {
+            System.err.println("run from the repository root (and give an existing --mc version)");
             System.exit(64);
         }
-        List<String> loaders = loader.equals("both") ? List.of("neoforge", "fabric") : List.of(loader);
+        List<String> loaders = !loader.equals("both") ? List.of(loader)
+                : mc.equals("1.20.1") ? List.of("forge", "fabric") : List.of("neoforge", "fabric");
         boolean ok = true;
         for (String l : loaders) {
-            CrashHarness h = new CrashHarness(repo, l, kills, blocks, seed);
+            CrashHarness h = new CrashHarness(repo, mc, l, kills, blocks, seed);
             ok &= h.run();
         }
         System.exit(ok ? 0 : 1);

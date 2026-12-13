@@ -3,16 +3,17 @@
 Hard-kills a dedicated server in the middle of `/movingday pack loaded` and checks that no item was created or lost.
 
 ```
-java tools/crash-harness/CrashHarness.java --loader neoforge --kills 4 --blocks 240
-java tools/crash-harness/CrashHarness.java --loader fabric
+java tools/crash-harness/CrashHarness.java --mc 1.21.1 --loader neoforge --kills 4 --blocks 240
+java tools/crash-harness/CrashHarness.java --mc 1.21.1 --loader fabric
+java tools/crash-harness/CrashHarness.java --mc 1.20.1            # Forge, then Fabric
 java tools/crash-harness/CrashHarness.java            # both loaders
 ```
 
 Run from the repository root with JDK 17+ (single-file source launch, no dependencies).
 
-What it does, per loader (Minecraft 1.21.1):
+What it does, per loader (`--mc 1.21.1`: NeoForge + Fabric; `--mc 1.20.1`: Forge + Fabric):
 
-1. Wipes and prepares `mc/1.21.1/<loader>/build/crash-harness/` (flat world, RCON on a random local port with a
+1. Wipes and prepares `mc/<mc>/<loader>/build/crash-harness/` (flat world, RCON on a random local port with a
    random password, `eula=true` — running it means you accept the Minecraft EULA for this dev server, a plan that
    marks the testmod as leaving, and settings that slow the job to one block per tick).
 2. Starts the testmod server with `gradlew :<loader>:runCrashServer --no-daemon`, so the server JVM is a
@@ -28,5 +29,5 @@ What it does, per loader (Minecraft 1.21.1):
 contents), parcels (decoded read-only, recursively through block data and containers) and item entities in the
 force-loaded chunks.
 
-Output: console and `mc/1.21.1/<loader>/build/crash-harness-report.txt`; server logs in
-`mc/1.21.1/<loader>/build/crash-harness-server-<n>.log`. Exit code 0 when every check passed.
+Output: console and `mc/<mc>/<loader>/build/crash-harness-report.txt`; server logs in
+`mc/<mc>/<loader>/build/crash-harness-server-<n>.log`. Exit code 0 when every check passed.
