@@ -64,7 +64,10 @@ publishMods {
         // CurseForge environment: Client & Server (the mod runs on dedicated and integrated servers).
         client = true
         server = true
-        // No relations: no dependencies besides the loader.
+        // The Fabric jars need Fabric API; Forge and NeoForge need nothing besides the loader.
+        if (project.name == 'fabric') {
+            requires('fabric-api')
+        }
     }
 
     modrinth {
@@ -73,13 +76,17 @@ publishMods {
         minecraftVersions.add(minecraft_version)
         // Server required, client optional (vanilla clients can join).
         environment = SERVER_ONLY_CLIENT_OPTIONAL
+        if (project.name == 'fabric') {
+            requires('fabric-api')
+        }
     }
 
     def githubDir = providers.gradleProperty('movingday.githubRelease')
     if (githubDir.isPresent()) {
         github {
             accessToken = env('GITHUB_TOKEN')
-            repository = 'Marvvinekk/moving-day'
+            // The repository the workflow runs in (set by GitHub Actions), so a renamed or moved repository still works.
+            repository = env('GITHUB_REPOSITORY').orElse('Marvvinekk/moving-day')
             commitish = env('GITHUB_SHA').orElse('main')
             tagName = env('GITHUB_REF_NAME').orElse("v${modVersion}")
             displayName = "${mod_name} ${modVersion}"

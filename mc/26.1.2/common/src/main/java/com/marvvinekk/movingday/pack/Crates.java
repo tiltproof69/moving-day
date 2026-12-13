@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
@@ -90,15 +91,36 @@ public final class Crates {
         return out;
     }
 
-    /** True if a neighbour exposes an item interface (hopper, pipe…); noted in the report, not a loss. */
+    /**
+     * Words in a block id that mark a block which moves items in or out by itself: hoppers, pipes, ducts, conveyors and
+     * similar. A plain chest or machine next to a crate does not move anything, so it does not count.
+     */
+    private static final String[] ITEM_MOVERS = {"hopper", "pipe", "duct", "conduit", "transporter", "tube", "cable",
+            "chute", "funnel", "importer", "exporter", "_bus", "conveyor", "belt", "extractor", "transfer"};
+
+    /** True if a hopper or a pipe-like block is next to the position; noted in the report, not a loss. */
     public static boolean hasDrainingNeighbour(ServerLevel level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockPos n = pos.relative(d);
             if (level.isLoaded(n)) {
                 BlockEntity be = level.getBlockEntity(n);
-                if (be != null && !(be instanceof BarrelBlockEntity && isCrate((BarrelBlockEntity) be))) {
+                if (be instanceof HopperBlockEntity) {
                     return true;
                 }
+                if (be != null && movesItems(level.getBlockState(n).getBlock().getDescriptionId())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean movesItems(String descriptionId) {
+        // "block.<namespace>.<path>": only the path is checked, so a mod's name cannot match by itself.
+        String path = descriptionId.substring(descriptionId.lastIndexOf('.') + 1);
+        for (String w : ITEM_MOVERS) {
+            if (path.contains(w)) {
+                return true;
             }
         }
         return false;

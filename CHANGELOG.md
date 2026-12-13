@@ -17,6 +17,8 @@ First public test build.
 - Tested with real storage mods on 1.21.1 NeoForge: Iron Chests, Sophisticated Storage, Storage Drawers, Create,
   Mekanism and Traveler's Backpack (results in `docs/COMPATIBILITY.md`). Blocks that only release items through a
   side (Mekanism) are emptied too, and reports say when items stay inside a packed block.
+- Reports note "a hopper or pipe is next to it" only for hoppers and pipe-like blocks, not for an ordinary chest
+  standing next to a crate.
 - Messages in English and Polish, chosen per player from the client language.
 - Builds for Minecraft 1.19.2 (Forge), 1.20.1 (Forge, Fabric), 1.21.1 (NeoForge, Fabric), 26.1.2 (NeoForge,
   Fabric) and 26.4 (Fabric, NeoForge beta).

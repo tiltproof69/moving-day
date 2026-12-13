@@ -5,7 +5,7 @@
 Moving Day warns players before a mod leaves a modpack, server or world. While that mod is still installed, it packs
 the mod's chests, machines and items into **vanilla crates and parcels**, so nothing is lost when the mod is removed.
 
-Server-side · Forge · NeoForge · Fabric · Minecraft 1.19.2 → 26.4 · No dependencies · MIT
+Server-side · Forge · NeoForge · Fabric · Minecraft 1.19.2 → 26.4 · No other dependencies (Fabric: Fabric API) · MIT
 
 <p align="center"><img src="assets/moving-day-icon-400.png" width="160" alt="Moving Day icon: a cardboard moving box"></p>
 

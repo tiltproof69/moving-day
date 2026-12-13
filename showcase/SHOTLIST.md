@@ -59,14 +59,14 @@ The "Can't be saved automatically" part comes from leaving items stored inside a
 | Setup | `/function movingday_showcase:build`, then give yourself a Traveler's Backpack holding 2 Iron Chests: `/give @s travelersbackpack:standard[travelersbackpack:backpack_container=[{slot:0,item:{id:"ironchest:iron_chest",count:2}}]]` (this item format is the one the placed backpack uses, read on the test server) |
 | Command | `F3+D`, then `/movingday scan me` |
 | Capture | Open chat (`T`) so all lines show: the leaving items found (loose, in "Mixed stuff", in the ender chest), "Items: to parcel …", and under **Can't be saved automatically:** "Iron Chest ← Traveler's Backpack". F2 |
-| Not checked yet | Whether the backpack *item* lets other mods see inside it (checked only for the placed backpack). If the "can't be saved" line does not appear, Moving Day cannot see into it at all: film shot 5 without that section and say so in the caption |
+| Checked | On 13 December 2026 the line appears as "Iron Chest ← Standard Traveler's Backpack (inside another item that can't be opened)" |
 
 ## 6. The Markdown report in a text editor
 
 | | |
 |---|---|
 | Setup | After shot 1. The file is `saves/<world>/movingday/reports/<date>-<batch>.md` |
-| Capture | Open it in VS Code (light theme, font size 16, Markdown preview to the right, window 1600×900). Screenshot the window only |
+| Capture | Render it the way GitHub shows it: `gh api markdown -f mode=gfm -f text="$(cat <report>.md)"`, wrap it in a plain page, open that in a browser window and screenshot the page only (VS Code's Restricted Mode boxes every dash and × sign, and its title bar shows your folders) |
 
 ## 7. `plan.json` next to `/movingday plan validate`
 
@@ -75,6 +75,11 @@ The "Can't be saved automatically" part comes from leaving items stored inside a
 | Layout | Editor with `config/movingday/plan.json` on the left half of the screen, Minecraft (windowed, 960×1080) on the right half |
 | Take A (clean) | `/movingday plan validate` → "The moving plan is valid." |
 | Take B (a caught mistake, recommended) | Add `{ "match": "item:ironchest:gold_chest", "removedIn": "6.0", "items": "swap", "replacement": "sophisticatedstorage:chestt" }` to `leaving`, run `/movingday plan reload` and `/movingday plan validate`: the error for the unknown replacement shows, and the entry falls back to `parcel`. Screenshot both windows. Undo the change afterwards |
+
+## Taken
+
+All shots were taken on 13 December 2026 and are in [shots/](shots/), plus `01b-packed-result.png` (the last frame of
+shot 1 as a still). The scripts used (window capture, frame recorder, GIF maker) are in [tools/showcase](../tools/showcase/README.md).
 
 ## Optional
 
