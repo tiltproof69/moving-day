@@ -94,7 +94,7 @@ public final class ReportText {
             md.append("- `").append(p.x()).append(' ').append(p.y()).append(' ').append(p.z()).append("` ")
                     .append(escape(p.dimension()));
             if (p.block() != null) {
-                md.append(" — ").append(escape(p.block()));
+                md.append(" - ").append(escape(p.block()));
             }
             if (p.note() != null) {
                 md.append(" (").append(escape(p.note())).append(')');

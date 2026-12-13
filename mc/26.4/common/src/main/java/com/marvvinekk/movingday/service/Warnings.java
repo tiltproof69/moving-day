@@ -80,7 +80,7 @@ public final class Warnings {
         }
         String why = e.message() != null ? e.message() : e.reason();
         if (why != null) {
-            line.append(Component.literal(" — " + why).withStyle(ChatFormatting.GRAY));
+            line.append(Component.literal(" - " + why).withStyle(ChatFormatting.GRAY));
         }
         if (e.items() == ItemAction.SWAP && e.replacement() != null) {
             line.append(" ").append(Texts.tr(t, "movingday.card.swap", e.replacement()).withStyle(ChatFormatting.GRAY));

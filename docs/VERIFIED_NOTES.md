@@ -1,7 +1,7 @@
 # Verified notes
 
 Every API, plugin or version that was confirmed or corrected while building Moving Day.
-Format: **what** — status — evidence (where it was read or how it was proven).
+Format: **what**: status: evidence (where it was read or how it was proven).
 Statuses: **CONFIRMED** (matches the docs), **CORRECTED** (docs were wrong or outdated; the real value is given), **NEW** (not in the docs).
 
 ## Environment and toolchain (P0, 2026-12-13)
@@ -20,7 +20,7 @@ Statuses: **CONFIRMED** (matches the docs), **CORRECTED** (docs were wrong or ou
 | NeoForm for 1.21.1 | CONFIRMED | `1.21.1-20240808.144430` (latest non-rc in maven metadata). |
 | Parchment for 1.21.1 | NEW | `parchment-1.21.1` `2024.11.17` (template used `parchment-1.21` `2024.11.10`). Parchment only adds parameter names on top of Mojang names. |
 
-## Minecraft 1.21.1 — skeleton (P1)
+## Minecraft 1.21.1: skeleton (P1)
 
 Sources read: `mc/1.21.1/neoforge/build/moddev/artifacts/neoforge-21.1.268-sources.jar` (MC + NeoForge, Mojang names), FML `loader-4.0.45.jar`.
 
@@ -39,7 +39,7 @@ Sources read: `mc/1.21.1/neoforge/build/moddev/artifacts/neoforge-21.1.268-sourc
 | Vanilla client joins the NeoForge 1.21.1 dedicated server with Moving Day | CONFIRMED | MDG vanilla-mode client (`:common:runVanillaClient -PjoinServer=localhost:25565`, no loader) logged in, stayed connected and received chat. First launch must set `onboardAccessibility:false` in `options.txt`, otherwise `AccessibilityOnboardingScreen` runs before quick-play (`Minecraft.buildInitialScreens`/`addInitialScreens`). |
 | Vanilla client joins the Fabric 1.21.1 dedicated server with Moving Day | CONFIRMED | Same vanilla client joined `:fabric:runServer` (port 25566), stayed connected; `/movingday` over RCON → `Moving Day 1.0.0-alpha.1 (Fabric, Minecraft 1.21.1)`. Fabric dev servers need `eula.txt` (user approved for dev/test dirs). |
 
-## Core (P2) — plain Java 17, no Minecraft classes
+## Core (P2): plain Java 17, no Minecraft classes
 
 | Claim | Status | Evidence |
 |---|---|---|
@@ -48,15 +48,15 @@ Sources read: `mc/1.21.1/neoforge/build/moddev/artifacts/neoforge-21.1.268-sourc
 | `FileChannel.force(true)` + `ATOMIC_MOVE` on Windows/NTFS | CONFIRMED (Windows 11) | Tests run on NTFS. Directory fsync is not possible on Windows (`FileChannel.open(dir)` throws); `AtomicFiles.fsyncDirectory` ignores that there and fsyncs the directory on POSIX. |
 | `java.net.http.HttpClient` used for the opt-in remote plan | NOTE | Module `java.net.http` is part of every full JDK/JRE image Minecraft server launchers ship; it is only touched when a plan has `remote.url`. |
 
-## Minecraft 1.21.1 — reference implementation (P3)
+## Minecraft 1.21.1: reference implementation (P3)
 
-Sources read: NeoForge 21.1.268 + Minecraft 1.21.1 (NeoForm 20240808.144430, Mojang names, decompiled by MDG), Fabric API 0.116.19+1.21.1 sources jars (transfer 5.4.5, lifecycle 2.6.0, interaction 0.7.14, entity events 1.8.0, api-lookup 1.6.72), Architectury 13.0.12 sources (maven.architectury.dev, read only — not a dependency). "Compiled" = used in code that compiles against these versions; "GameTest" = exercised by the passing GameTests.
+Sources read: NeoForge 21.1.268 + Minecraft 1.21.1 (NeoForm 20240808.144430, Mojang names, decompiled by MDG), Fabric API 0.116.19+1.21.1 sources jars (transfer 5.4.5, lifecycle 2.6.0, interaction 0.7.14, entity events 1.8.0, api-lookup 1.6.72), Architectury 13.0.12 sources (maven.architectury.dev, read only: not a dependency). "Compiled" = used in code that compiles against these versions; "GameTest" = exercised by the passing GameTests.
 
 | Item | Status | Evidence |
 |---|---|---|
 | NeoForge item interface: `Capabilities.ItemHandler.BLOCK` (`BlockCapability<IItemHandler, @Nullable Direction>`), `level.getCapability(cap, pos, state, be, ctx)`; `Capabilities.ItemHandler.ITEM`, `stack.getCapability(cap)`; `FluidHandler.BLOCK`, `EnergyStorage.BLOCK` | CONFIRMED, compiled, GameTest | `Capabilities.java` l.21–37, `ILevelExtension` l.96, `IItemStackExtension` l.494. |
 | NeoForge registers item handlers only for listed vanilla BEs (barrel, dispenser, dropper, furnaces, shulker, …); modded `Container` BEs without a capability are reached through Moving Day's `ContainerInventory` fallback | CONFIRMED | `CapabilityHooks` l.63–99. |
-| `IItemHandler.extractItem(slot, n, simulate)` (InvWrapper: simulate returns copy, execute calls `removeItem`) — no transactions on 1.21.1: simulate→execute per slot, loop ≤ max stack per call, rollback re-inserts | CONFIRMED, GameTest | `InvWrapper` l.116–140; machine test (locked slot) passes. |
+| `IItemHandler.extractItem(slot, n, simulate)` (InvWrapper: simulate returns copy, execute calls `removeItem`): no transactions on 1.21.1: simulate→execute per slot, loop ≤ max stack per call, rollback re-inserts | CONFIRMED, GameTest | `InvWrapper` l.116–140; machine test (locked slot) passes. |
 | Fabric item interface: `ItemStorage.SIDED.find(level,pos,state,be,dir)`, `ItemStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack))`, `FluidStorage.SIDED`; `Transaction.openOuter()`, `commit()`, `abort()`, `close()` aborts if not closed | CONFIRMED, compiled, GameTest | `ItemStorage` l.83/93, `FluidStorage` l.65, `Transaction` l.84–153, `ContainerItemContext` l.149. Fabric has no energy API of its own: `hasFluidOrEnergy` reports fluids only there. |
 | `FilteringStorage.insertOnlyOf`, `InventoryStorage.of(container, dir).getSlot(i)`, `CombinedStorage` (testmod machine) | CONFIRMED, GameTest | `FilteringStorage` l.43, `InventoryStorage` l.58–78. |
 | Fabric events: `ServerLifecycleEvents.SERVER_STARTING` (before worlds), `SERVER_STARTED/STOPPING/STOPPED`, `AFTER_SAVE(server, flush, force)`; `ServerTickEvents.END_SERVER_TICK`; `ServerChunkEvents.CHUNK_LOAD/UNLOAD(level, chunk)`; `ServerEntityEvents.ENTITY_LOAD(entity, level)`; `ServerPlayConnectionEvents.JOIN/DISCONNECT`; `UseItemCallback` → `InteractionResultHolder<ItemStack>`; `UseBlockCallback` → `InteractionResult`; `PlayerBlockBreakEvents.BEFORE/AFTER` | CONFIRMED, compiled | `ServerLifecycleEvents` l.35/121/194–202, `ServerChunkEvents` l.41/66, `ServerEntityEvents` l.36, `UseItemCallback` l.52, `UseBlockCallback` l.51, `PlayerBlockBreakEvents` l.42–125. No pickup/craft/place events on Fabric API and SPEC 7.3 allows no mixin for them on 1.21.1 → those warnings are NeoForge-only here; Fabric warns on right-click with/on leaving things. |
@@ -70,7 +70,7 @@ Sources read: NeoForge 21.1.268 + Minecraft 1.21.1 (NeoForm 20240808.144430, Moj
 
 ### P3 test results
 - GameTests (testmod, SPEC 8): 16/16 on NeoForge (`runGameTestServer`) and 16/16 on Fabric (`runGametest`): filled container → crate equals snapshot; machine with a non-extractable slot → conservation, slot kept in block parcel; drops on removal → rolled back; shared handler → both parts sealed, shared storage untouched; nested shulker; overflow chaining in the chunk column; parcel round trip; strict decode refuses unknown item / broken component / newer data version; two-phase open + creative copy refused (OPENING, then OPENED after two saves); swap; permission refusal (adventure mode); big payload in the store; count splitting (99 → 64 + 35, pearls 16/16/8); tag entry beats mod entry.
-- Crash harness (`tools/crash-harness`, 320 blocks, 4 hard kills per loader, seed 777; plus NeoForge 200 blocks / 3 kills): PASS on NeoForge and Fabric — item totals and multiset hash identical after every kill and restart (kills landed both before and after a periodic save), final job packed every block (320 crates), 0 unreadable parcels. Harness bug fixed on the way: `setChunkForced` called twice for one chunk clears the dirty flag (`setDirty(changed)`), so forced chunks must be added once each.
+- Crash harness (`tools/crash-harness`, 320 blocks, 4 hard kills per loader, seed 777; plus NeoForge 200 blocks / 3 kills): PASS on NeoForge and Fabric: item totals and multiset hash identical after every kill and restart (kills landed both before and after a periodic save), final job packed every block (320 crates), 0 unreadable parcels. Harness bug fixed on the way: `setChunkForced` called twice for one chunk clears the dirty flag (`setDirty(changed)`), so forced chunks must be added once each.
 
 ### P3 decisions (implementation details SPEC leaves open)
 - Rollback after a drop or a failed crate placement restores the block from **B0** (exact original NBT) and discards E from memory, instead of re-inserting E through the item interface (which can refuse).
@@ -85,7 +85,7 @@ Sources read: NeoForge 21.1.268 + Minecraft 1.21.1 (NeoForm 20240808.144430, Moj
 - Confirmations: random 4-hex token per actor and command, 5 minutes; operations bigger than radius 16 and `pack loaded` need the words `i-have-a-backup` (when `requireBackupConfirm`).
 - Vanilla client re-check after P3 (2026-12-13): the MDG vanilla client (`:common:runVanillaClient -PjoinServer=localhost:25565`) joined the NeoForge 1.21.1 dev server running the full P3 mod, stayed connected for 30 s and received the leaving-soon card in chat (plain chat text, no mod on the client).
 
-## Minecraft 1.20.1 — Forge + Fabric (P4)
+## Minecraft 1.20.1: Forge + Fabric (P4)
 
 Sources read: Minecraft 1.20.1 (MCP/Mojang names + Parchment 2023.09.03, decompiled by MDG Legacy), Forge 1.20.1-47.4.29 (sources jar from MDG Legacy), Fabric API 0.92.13+1.20.1 (remapped sources jars from Loom). Build: MDG Legacy `net.neoforged.moddev.legacyforge` 2.0.150 (common in vanilla mode via `mcpVersion`, forge with `reobfJar`), Loom `net.fabricmc.fabric-loom-remap` 1.19.7, Java 17 toolchain, Gradle 9.9.4 on JDK 25.
 
@@ -127,7 +127,7 @@ Sources read: Minecraft 1.20.1 (MCP/Mojang names + Parchment 2023.09.03, decompi
 - Fabric 1.20.1 traverses nested items through vanilla NBT only (no item-storage lookup); Forge additionally reads item capabilities for scans (`itemInventoryContents`), like NeoForge on 1.21.1.
 - Leaving data on 1.20.1 is reported for enchantments (`Enchantments`, `StoredEnchantments`) and Forge capability keys (`ForgeCaps`); other NBT keys are not namespaced and cannot be attributed (R2 A18).
 
-## Minecraft 26.1.2 — NeoForge + Fabric (P5)
+## Minecraft 26.1.2: NeoForge + Fabric (P5)
 
 Sources read: Minecraft 26.1.2 (unobfuscated, decompiled by NeoForm `26.1.2-1`), the NeoForge-patched Minecraft sources and NeoForge 26.1.2.130 sources (MDG artifacts / sources jar), Fabric API 0.155.4+26.1.2 module jars (`javap`; Loom did not fetch sources jars). Build: MDG `net.neoforged.moddev` 2.0.150, Loom `net.fabricmc.fabric-loom` 1.19.7 (non-remapping plugin, no `mappings`, `implementation` instead of `modImplementation`), Java 25 toolchain.
 
@@ -171,7 +171,7 @@ Sources read: Minecraft 26.1.2 (unobfuscated, decompiled by NeoForm `26.1.2-1`),
 - The testmod's dropper chest spills in `BlockEntity.setRemoved` (only when the block really changed) because 26.x has no removal hook that runs with flags 2|16|256.
 - NeoForge's own dependency range is now a build property per version (`neoforge_version_range`, the tested build as the minimum) instead of the template's `[21.1.0,)`; 1.21.1 still has the template value.
 
-## Minecraft 26.4 — Fabric + NeoForge beta (P6)
+## Minecraft 26.4: Fabric + NeoForge beta (P6)
 
 Versions: Minecraft 26.4 (release 2026-12-08), NeoForm `26.4-1`, NeoForge `26.4.0.25-beta`, Fabric API `0.169.3+26.4`, Fabric Loader 0.20.1, MDG 2.0.150, Loom `net.fabricmc.fabric-loom` 1.19.7. Read in the decompiled `vanilla-26.4-1-sources.jar` and confirmed by compiling both loaders and the testmod.
 
@@ -204,7 +204,7 @@ Everything else in the mod compiled unchanged from 26.1.2 (ValueInput/ValueOutpu
 - The Fabric jar depends on exactly `minecraft 26.4` (as every Fabric build does: `${minecraft_version}`), while the NeoForge range accepts 26.4.x. A 26.4.1 hotfix would need a Fabric rebuild; left as is (listed in the open questions).
 - The dev servers' flat-world settings copied from 26.1.2 log "No key layers in MapLike[{}]" on 26.4 (dev `server.properties` only, not shipped).
 
-## Minecraft 1.19.2 — Forge (P7)
+## Minecraft 1.19.2: Forge (P7)
 
 Versions: Forge `1.19.2-43.5.2` (latest 1.19.2 build on maven.minecraftforge.net), Parchment `2022.11.27`, MDG Legacy 2.0.150 (R2 listed 1.19.2 as untested under MDG Legacy: it works, including `reobfJar` and the vanilla-client run). Read in the Forge 43.5.2 sources jar and the vanilla 1.19.2 sources (`common/build/moddev/artifacts`), and confirmed by compiling and running.
 
@@ -235,7 +235,7 @@ Versions: Forge `1.19.2-43.5.2` (latest 1.19.2 build on maven.minecraftforge.net
 - **Late client language (1.19.2 and 1.20.1).** The first join of a cold vanilla 1.19.2 client got the card in English although the client was set to `pl_pl`; a second join got Polish. The client sends its options from `handleLogin` on its main thread, which was still busy (first-start resource loading, 22 s of DataFixer optimisation), so they reached the server after the 40-tick delay. Only these versions learn the language after login (1.20.2+ get it during configuration). Fix in 1.19.2 and 1.20.1 `CommonEvents`: after 40 ticks, while the language still reads as the default `en_us`, check once a second up to 200 ticks after login before sending the card. Measured: Polish client 2.7 s, English client 9.96 s after login. GameTests on 1.20.1 Forge and Fabric still 16/16.
 - No 26.x empty-server warning on 1.19.2 (servers do not pause when empty before 1.21.2).
 
-## Publishing setup (P8) — nothing published
+## Publishing setup (P8): nothing published
 
 `me.modmuss50.mod-publish-plugin` **2.2.1** (latest 2.2.x on the Gradle plugin portal), read in its sources jar:
 
@@ -256,7 +256,7 @@ Setup (`gradle/publishing.gradle`, applied from each loader's `build.gradle`; a 
 
 Results: `publishMods` dry run and `publishInfo` on all nine version × loader projects (exit 0; loader, Minecraft version, Java 17/21/25, CurseForge client+server, Modrinth `SERVER_ONLY_CLIENT_OPTIONAL` as expected). `publishGithub` dry run with the nine release jars: main file plus eight additional files. No tokens were set in the environment. The workflow files were reviewed by hand only (no YAML parser or actionlint on this machine); they run for the first time on GitHub.
 
-## P9 — launch material
+## P9: launch material
 
 - Showcase datapack (`showcase/datapack`, data pack format 48, function folder `function/`, macro functions):
   tested on the 1.21.1 NeoForge dev servers. With the testmod (`test_with_testmod`): room built, 9 containers filled

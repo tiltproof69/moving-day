@@ -1,4 +1,4 @@
-# Minecraft 26.1.2 — NeoForge + Fabric
+# Minecraft 26.1.2: NeoForge + Fabric
 
 Phase P5. Minecraft 26.x ships unobfuscated, so there are no mappings, no Parchment and no remapping.
 Subprojects: `common/` (vanilla code, MDG vanilla mode via NeoForm `26.1.2-1`), `neoforge/` (MDG

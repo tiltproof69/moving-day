@@ -1,4 +1,4 @@
-# Minecraft 1.20.1 — Forge 47.x + Fabric
+# Minecraft 1.20.1: Forge 47.x + Fabric
 
 Phase P4. Subprojects: `common/` (vanilla code, MDG Legacy vanilla mode), `forge/` (MDG Legacy
 `net.neoforged.moddev.legacyforge`, release jar reobfuscated to SRG by `reobfJar`) and `fabric/` (Loom

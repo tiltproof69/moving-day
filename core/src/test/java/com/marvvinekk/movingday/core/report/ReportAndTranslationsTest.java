@@ -56,7 +56,7 @@ class ReportAndTranslationsTest {
         Translations en = Translations.forLanguage("en_us");
         String line = ReportText.cardLine(s, en);
         assertFalse(line.contains("0 items lost"), line);
-        assertTrue(line.contains("2 blocks kept sealed, 1 left in place — nothing deleted."), line);
+        assertTrue(line.contains("2 blocks kept sealed, 1 left in place - nothing deleted."), line);
         BatchSummary failedCheck = new BatchSummary("b", "here", "op", null, null, 10, 1, 1, 0, 0, 0, 0, 0, 0, false,
                 List.of(), List.of());
         assertFalse(failedCheck.clean());
@@ -82,10 +82,10 @@ class ReportAndTranslationsTest {
     @Test
     void markdownEscapesAndRoundTrips() throws Exception {
         String md = ReportText.markdown(clean(), Translations.forLanguage("en_us"), ZoneOffset.UTC);
-        assertTrue(md.startsWith("# Moving Day report — batch 20261213-020000-abcd\n"));
+        assertTrue(md.startsWith("# Moving Day report - batch 20261213-020000-abcd\n"));
         assertTrue(md.contains("| When | 2026-12-13 02:00 |"));
         assertTrue(md.contains("- Iron \\| Ingot × 12"));
-        assertTrue(md.contains("- `10 64 -3` minecraft:overworld — minecraft:barrel"));
+        assertTrue(md.contains("- `10 64 -3` minecraft:overworld - minecraft:barrel"));
         @SuppressWarnings("unchecked")
         Map<String, Object> json = (Map<String, Object>) Json.parse(Json.write(clean().toJson()));
         assertEquals(clean(), BatchSummary.fromJson(json));

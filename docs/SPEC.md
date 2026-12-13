@@ -1,10 +1,8 @@
-# Moving Day — Product & Technical Specification (v1.0, reviewed)
+# Moving Day: Product & Technical Specification (v1.0, reviewed)
 
 Author: Marvvinekk · Mod id: `movingday` · Java package: `com.marvvinekk.movingday` · License: MIT
 Tagline: **"No item left behind when mods leave your pack."**
 Summary (CurseForge/Modrinth, one sentence): *Remove a mod from your modpack, server or world without losing items: Moving Day warns players, then packs the leaving mod's chests, machines and backpacks into vanilla crates and parcels before the update.*
-
-This spec was reviewed by an independent product red team (`docs/research/R1_product_review.md`) and an independent technical verifier (`docs/research/R2_tech_review.md`). **Where this spec and R2's API cheat-sheet (§b) disagree on an API name, R2 wins; where R2's corrections (§a) and this spec disagree on behaviour, this spec wins** (it already merges them).
 
 ---
 
@@ -27,13 +25,13 @@ This spec was reviewed by an independent product red team (`docs/research/R1_pro
 
 ## 3. Vocabulary
 
-- **Plan** — `config/movingday/plan.json` (local) plus an optional remote plan.
-- **Leaving entry** — a mod, item, block or tag that will be removed in a future pack version.
-- **Moving Crate** — a vanilla barrel, named `Moving Crate · <block> · x y z`, placed where the leaving block stood (chained barrels above if needed, same chunk column), slot 0 = packing slip (signed written book listing contents).
-- **Parcel** — a vanilla carrier item (default `minecraft:structure_block`) holding the full serialized data of one leaving stack, or of one leaving block (state + remaining block-entity data). It stays safe after the leaving mod is gone because it is a vanilla item. It opens back into the original when that mod is installed again.
-- **Batch** — one pack operation with an id and a journal record.
+- **Plan**: `config/movingday/plan.json` (local) plus an optional remote plan.
+- **Leaving entry**: a mod, item, block or tag that will be removed in a future pack version.
+- **Moving Crate**: a vanilla barrel, named `Moving Crate · <block> · x y z`, placed where the leaving block stood (chained barrels above if needed, same chunk column), slot 0 = packing slip (signed written book listing contents).
+- **Parcel**: a vanilla carrier item (default `minecraft:structure_block`) holding the full serialized data of one leaving stack, or of one leaving block (state + remaining block-entity data). It stays safe after the leaving mod is gone because it is a vanilla item. It opens back into the original when that mod is installed again.
+- **Batch**: one pack operation with an id and a journal record.
 
-## 4. Features — v1.0
+## 4. Features: v1.0
 
 ### 4.1 Local plan file
 ```jsonc
@@ -73,7 +71,7 @@ This spec was reviewed by an independent product red team (`docs/research/R1_pro
 - Server-side translation: bundled `en_us` and `pl_pl`; player language from `clientInformation().language()` (1.20.2+), Forge `getLanguage()` on 1.19.2/1.20.1, small mixin on Fabric 1.20.1; fallback English.
 
 ### 4.4 Scan and the "can't be saved" pre-report
-- `/movingday scan me` — inventory, armor/offhand, ender chest, nested contents (shulker/bundle data; item inventories where the loader exposes them).
+- `/movingday scan me`: inventory, armor/offhand, ender chest, nested contents (shulker/bundle data; item inventories where the loader exposes them).
 - `/movingday scan here [radius]` (default 8) and `/movingday scan loaded` (op, throttled job).
 - Every scan and every pack dry-run prints, per leaving entry: what CAN be packed, and separately what **cannot be saved by Moving Day**, with reasons:
   - blocks with no item interface or a shared/remote handler → will be **sealed** whole (contents kept inside the block parcel, still recoverable if the mod returns, not usable if it never does);
@@ -86,17 +84,17 @@ This spec was reviewed by an independent product red team (`docs/research/R1_pro
 ### 4.5 Pack
 Commands: `/movingday pack me`, `pack here [radius]`, `pack loaded` (op). Each shows the dry-run pre-report first and a clickable `[Confirm]`. `pack loaded` and any radius > 16 also require typing `confirm i-have-a-backup`.
 
-**Items (`parcel` / `swap`)** — inventories are processed in place: each leaving stack is replaced in its own slot by its parcel or replacement. Nested containers (shulker/bundle data) are processed recursively (depth ≤ 8); parcels are never written into shulker boxes (they stay in the top-level slot of the container that held the shulker, or go to the player's inventory/crate).
+**Items (`parcel` / `swap`)**: inventories are processed in place: each leaving stack is replaced in its own slot by its parcel or replacement. Nested containers (shulker/bundle data) are processed recursively (depth ≤ 8); parcels are never written into shulker boxes (they stay in the top-level slot of the container that held the shulker, or go to the player's inventory/crate).
 
-**Blocks with a block entity (`pack`)** — per block, all on the server thread within one tick (assert `server.isSameThread()`):
+**Blocks with a block entity (`pack`)**: per block, all on the server thread within one tick (assert `server.isSameThread()`):
 0. **Pre-flight, no world change:** source chunk and every planned crate position loaded (`level.isLoaded`, never force-load); planned crate positions only in the same chunk column and build height; permission check passes for source and crate positions; close open container menus of players within 16 blocks; resolve the item interface (Forge/NeoForge-1.21.1 item-handler capability, NeoForge 26.x `Capabilities.Item.BLOCK` → `ResourceHandler<ItemResource>`, Fabric `ItemStorage.SIDED`, else vanilla `Container`, side `null`). If the same handler instance was already processed in this batch → treat as "no item interface" (shared multiblock/network handler) → `seal`.
 1. **Snapshot** handler contents `S` and full BE data `B0`. Plan the crate layout from `S` (barrel + chained barrels). Doesn't fit → skip block, nothing changed.
 2. **Extract** everything extractable: Fabric (all versions) and NeoForge 26.x inside one transaction, not yet committed; `IItemHandler`: simulate then execute per slot, looping (≤ max stack per call).
 3. **Conservation:** re-snapshot `R`; require `S == E + R` (compare by same item + same components/tags and counts). **Locality:** if `E` is non-empty, the BE's own saved data must have changed; otherwise the storage is remote → refuse. On failure: transactions → close without commit (exact rollback); `IItemHandler` → re-insert `E`, any remainder goes to the crate (never discarded) and the block is reported "partially packed, left in place".
 4. Commit; serialize BE data `B1` (now holding only `R`) and the block state.
-5. **Remove without side effects:** ≤1.21.1: `level.removeBlockEntity(pos)` first, then `setBlock(pos, AIR, UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE)`; 26.x: `setBlock(pos, AIR, UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS)`. A **drop watch** is active from step 4 to step 7: if any ItemEntity/ExperienceOrb spawns during the operation, **roll this block back** (discard the drops, restore the block with `B1`, re-insert `E`) and report "drops on removal — kept in place". Never put drops into a crate.
+5. **Remove without side effects:** ≤1.21.1: `level.removeBlockEntity(pos)` first, then `setBlock(pos, AIR, UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE)`; 26.x: `setBlock(pos, AIR, UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS)`. A **drop watch** is active from step 4 to step 7: if any ItemEntity/ExperienceOrb spawns during the operation, **roll this block back** (discard the drops, restore the block with `B1`, re-insert `E`) and report "drops on removal: kept in place". Never put drops into a crate.
 6. Place the Moving Crate; apply its custom name **before** filling (1.20.5+: `applyComponents` re-applies `minecraft:container`); slot 0 packing slip; then `E` split into stacks ≤ min(maxStackSize, 64). Prefer a crate position with no adjacent hopper/pipe-like block (any block exposing an item interface); otherwise place it anyway and note it in the report (hoppers draining a crate is not a loss).
-7. Add the **block parcel** (state + `B1`) — unless the block's own item is not from a leaving mod and `R` is empty (then the plain item).
+7. Add the **block parcel** (state + `B1`): unless the block's own item is not from a leaving mod and `R` is empty (then the plain item).
 8. Leaving items inside `E` → parcels/swaps per their entry.
 9. Append the journal record (positions, `S/E/R` hashes, crate positions, parcel UUIDs) and flush it.
 - After each batch: `server.saveEverything(...)` to shrink the crash window.
@@ -116,11 +114,11 @@ Commands: `/movingday pack me`, `pack here [radius]`, `pack loaded` (op). Each s
 
 ### 4.7 Journal and report
 - Journal: `world/movingday/journal/<batchId>.jsonl`. It is a **record, never replayed**. On startup, unfinished batches are reconciled against the world (block present? crate present?) and reported to ops; nothing is re-executed automatically.
-- `/movingday report [batch]` → chat card: **"Moving Day packed 1,284 items from 27 chests into 14 crates. 0 items lost."** (or "… 3 blocks kept sealed, 1 left in place — nothing deleted"). Hover: top items. Click: crate coordinates. Also writes `world/movingday/reports/<date>-<batch>.md` (paste-ready for changelogs).
+- `/movingday report [batch]` → chat card: **"Moving Day packed 1,284 items from 27 chests into 14 crates. 0 items lost."** (or "… 3 blocks kept sealed, 1 left in place: nothing deleted"). Hover: top items. Click: crate coordinates. Also writes `world/movingday/reports/<date>-<batch>.md` (paste-ready for changelogs).
 
 ### 4.8 Plan commands
 - `/movingday plan list | validate | reload`
-- `/movingday plan add mod <modid> [removedIn]` and `/movingday plan remove <match>` — the "I'm removing a mod from my own world" flow for singleplayer and small servers: add, `scan loaded`, `pack loaded`, then remove the jar.
+- `/movingday plan add mod <modid> [removedIn]` and `/movingday plan remove <match>`: the "I'm removing a mod from my own world" flow for singleplayer and small servers: add, `scan loaded`, `pack loaded`, then remove the jar.
 - `validate`: unknown ids, invalid replacements, duplicate matches, version strings, conflicting actions, remote URL reachability (op-only).
 
 ### 4.9 Auto mode (opt-in)
@@ -163,7 +161,7 @@ moving-day/
   testmod/   per version and loader: a tiny "leaving" mod (container block, machine block with a non-extractable slot,
              block that drops contents on removal, shared-handler multiblock, item with data, tagged block)
   schema/plan.schema.json
-  docs/  README, plan cookbook, FAQ, research/ (R1, R2, A, B, C reports)
+  docs/  README, plan cookbook, FAQ
   .github/workflows/ build.yml (matrix), publish.yml (on tag)
 ```
 - Each `mc/<version>` is a separate Gradle build (MultiLoader-Template layout for that version) that includes `core` sources. Root script `./gradlew buildAll` (or a shell script) builds every version. Gradle runs on JDK 25 (Loom 1.19+ requires it); per-project toolchains 17/21/25.
@@ -185,4 +183,4 @@ Fabric 1.20.1: client-language capture; `MinecraftServer.saveEverything` "after 
 ## 9. Release & publishing
 - `me.modmuss50.mod-publish-plugin` 2.2.x; CurseForge + Modrinth + GitHub Releases from one tag; file names `movingday-<loader>-<mc>-<version>.jar`; semantic versioning; one changelog.
 - CurseForge: title "Moving Day" (optionally "Moving Day - Remove Mods Without Losing Items", precedent: "What Changed? - Modpack Update Changelog"; fall back to the plain name if moderation objects). Main category Server Utility; extras Utility & QoL, Storage, Miscellaneous. Environment **Client & Server** (singleplayer needs the jar). Keep "allow 3rd-party distribution" ON.
-- Modrinth: environment client optional, server required; categories utility, management, storage. Fill in the AI-disclosure honestly. Modrinth bans AI-generated images on project pages.
+- Modrinth: environment client optional, server required; categories utility, management, storage.

@@ -1,11 +1,11 @@
-# Manual test — real world, Minecraft 1.21.1 (Iron Chests → Sophisticated Storage)
+# Manual test: real world, Minecraft 1.21.1 (Iron Chests → Sophisticated Storage)
 
 Goal: a server that used **Iron Chests** moves to **Sophisticated Storage**; Moving Day must get every item
 out of the Iron Chests blocks into vanilla barrels/parcels before the mod is removed, and nothing may be lost.
 Do it once on NeoForge and once on Fabric (both mods exist for both loaders on 1.21.1; check the exact versions you
 download and note them below).
 
-Keep a copy of the world before each step marked 💾 — this is a test, not production.
+Keep a copy of the world before each step marked 💾: this is a test, not production.
 
 ## 0. Setup
 - [ ] Dedicated server 1.21.1 (NeoForge 21.1.x or Fabric Loader ≥ 0.16 + Fabric API), Moving Day jar from
@@ -26,11 +26,11 @@ Keep a copy of the world before each step marked 💾 — this is a test, not pr
 - [ ] 💾 Stop the server, copy the world.
 
 ## 2. Plan
-- [ ] `/movingday` — shows version line and "nothing is marked as leaving".
-- [ ] `/movingday plan add mod ironchest 1.21.1-next` — confirmation, buttons [Scan loaded] [Pack loaded].
+- [ ] `/movingday`: shows version line and "nothing is marked as leaving".
+- [ ] `/movingday plan add mod ironchest 1.21.1-next`: confirmation, buttons [Scan loaded] [Pack loaded].
       (Use the real mod id from `/movingday plan validate` if it complains about an unknown mod.)
 - [ ] `config/movingday/plan.json` now contains the entry; `/movingday plan list` shows it.
-- [ ] `/movingday plan validate` — valid. Edit `plan.json` by hand to add a typo (`"blocks": "pakc"`), then
+- [ ] `/movingday plan validate`: valid. Edit `plan.json` by hand to add a typo (`"blocks": "pakc"`), then
       `/movingday reload` → error shown with the path, nothing crashes; fix it again.
 - [ ] Re-join: after ~2 s the **"Leaving soon"** card appears in your language (English, then Polish after
       switching the client language and re-joining after the cooldown or after `reminderCooldownMinutes`).
@@ -38,10 +38,10 @@ Keep a copy of the world before each step marked 💾 — this is a test, not pr
 - [ ] Right-click / place / break an Iron Chests block: action-bar warning (rate-limited, ~3 s).
 
 ## 3. Scan
-- [ ] `/movingday scan me` — lists your Iron Chests items (inventory, ender chest, inside shulkers).
-- [ ] `/movingday scan here 16` — lists blocks to pack, item counts, examples with clickable coordinates
+- [ ] `/movingday scan me`: lists your Iron Chests items (inventory, ender chest, inside shulkers).
+- [ ] `/movingday scan here 16`: lists blocks to pack, item counts, examples with clickable coordinates
       (ops: click teleports; non-ops: click copies).
-- [ ] `/movingday scan loaded` (op) — same over all loaded chunks; "can't be saved automatically" section lists
+- [ ] `/movingday scan loaded` (op): same over all loaded chunks; "can't be saved automatically" section lists
       anything sealed/handled specially (should be empty or explain why).
 
 ## 4. Pack the player
@@ -61,7 +61,7 @@ Keep a copy of the world before each step marked 💾 — this is a test, not pr
       column; slot 0 holds a **packing slip** (written book) listing the contents; the block itself is a parcel
       in the crate.
 - [ ] Double chest: both halves packed, totals right. Chunk-border case: packed or sealed with a clear reason.
-- [ ] Hopper case: the report mentions it (the crate sits on a hopper — empty the hopper/move the crate).
+- [ ] Hopper case: the report mentions it (the crate sits on a hopper: empty the hopper/move the crate).
 - [ ] Spot-check 3 crates against the photos/notes of what you put in (counts, enchantments, names, book text,
       shulker contents, bundle contents).
 - [ ] 💾 Stop the server (`stop`), copy the world.
@@ -70,7 +70,7 @@ Keep a copy of the world before each step marked 💾 — this is a test, not pr
 - [ ] Remove Iron Chests, add **Sophisticated Storage** (+ its dependency). Start the server.
 - [ ] Log shows no errors about Moving Day; vanilla barrels and parcels are intact (they are vanilla items/blocks).
 - [ ] Parcels of Iron Chests blocks/items: right-click → "This parcel needs Iron Chests. It stays
-      sealed…" — nothing is lost, the parcel stays.
+      sealed…": nothing is lost, the parcel stays.
 - [ ] Update the plan for the new state, e.g. remove the entry (`/movingday plan remove mod:ironchest`).
 - [ ] Move items from the crates into Sophisticated Storage chests by hand (or with hoppers). Count a few against
       the slips.
@@ -87,7 +87,7 @@ Keep a copy of the world before each step marked 💾 — this is a test, not pr
 - [ ] Start `/movingday pack loaded` on the saved copy from step 1 and kill the server process (Task Manager →
       End task / `kill -9`) halfway. Restart: `/movingday reconcile` lists the batch (applied / not applied /
       needs a look); every Iron Chests block is either untouched with all its items, or a crate with all its
-      items — never both, never neither. Re-run `pack loaded` to finish.
+      items: never both, never neither. Re-run `pack loaded` to finish.
 
 ## 9. Report back
 - [ ] Versions used, anything that looked wrong, the report `.md` files, and `world/movingday/journal/*.jsonl` of

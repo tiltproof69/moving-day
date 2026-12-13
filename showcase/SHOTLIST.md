@@ -1,8 +1,7 @@
 # Shot list
 
-Seven shots for CurseForge, Modrinth and GitHub. **All real captures, no edited or generated images** (Modrinth bans
-AI-generated images on project pages). For the project icon use [assets/moving-day-icon-400.png](../assets/moving-day-icon-400.png)
-(400×400, CurseForge) or the 512 px version; do not make new icon art with AI tools.
+Seven shots for CurseForge, Modrinth and GitHub. **All real in-game captures, no edited images.** For the project icon use [assets/moving-day-icon-400.png](../assets/moving-day-icon-400.png)
+(400×400, CurseForge) or the 512 px version.
 
 ## Before every session
 

@@ -1,4 +1,4 @@
-# Minecraft 26.4 — Fabric + NeoForge (beta)
+# Minecraft 26.4: Fabric + NeoForge (beta)
 
 Phase P6. Same layout and tools as `mc/26.1.2` (unobfuscated, no mappings, Java 25): `common/` (MDG vanilla mode via
 NeoForm `26.4-1`), `neoforge/` (MDG `net.neoforged.moddev`, NeoForge `26.4.0.25-beta`) and `fabric/` (Loom

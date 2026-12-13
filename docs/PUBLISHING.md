@@ -37,7 +37,7 @@ Dry-run the combined GitHub release (collect the loader jars into one folder fir
 
 ## Before the first real release
 
-1. Create the CurseForge and Modrinth projects (use `assets/` for the icon; no AI-generated images).
+1. Create the CurseForge and Modrinth projects (use `assets/` for the icon).
 2. Add repository secrets: `CURSEFORGE_TOKEN`, `CURSEFORGE_PROJECT_ID`, `MODRINTH_TOKEN`, `MODRINTH_PROJECT_ID`.
 3. Add the `## [<version>]` section to `CHANGELOG.md` and set `mod_version`.
 4. Run the `publish` workflow by hand (workflow_dispatch) and read the dry-run output.

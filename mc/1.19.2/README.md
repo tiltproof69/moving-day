@@ -1,4 +1,4 @@
-# Minecraft 1.19.2 — Forge 43.x
+# Minecraft 1.19.2: Forge 43.x
 
 Phase P7. Forge only (`common/ forge/`), Java 17, built with MDG Legacy (`net.neoforged.moddev.legacyforge`,
 Forge `1.19.2-43.5.2`, Parchment `2022.11.27`). The release jar is reobfuscated to SRG (`reobfJar`, in
