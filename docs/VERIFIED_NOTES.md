@@ -17,4 +17,23 @@ Statuses: **CONFIRMED** (matches the docs), **CORRECTED** (docs were wrong or ou
 | Fabric Loader | CONFIRMED | 0.20.1 (`<release>`). |
 | NeoForge for 1.21.1 | NEW | 21.1.268 (latest `21.1.x` in maven metadata). |
 | Fabric API for 1.21.1 | CONFIRMED | `0.116.19+1.21.1` (matches R2's branch head). |
+| NeoForm for 1.21.1 | CONFIRMED | `1.21.1-20240808.144430` (latest non-rc in maven metadata). |
 | Parchment for 1.21.1 | NEW | `parchment-1.21.1` `2024.11.17` (template used `parchment-1.21` `2024.11.10`). Parchment only adds parameter names on top of Mojang names. |
+
+## Minecraft 1.21.1 — skeleton (P1)
+
+Sources read: `mc/1.21.1/neoforge/build/moddev/artifacts/neoforge-21.1.268-sources.jar` (MC + NeoForge, Mojang names), FML `loader-4.0.45.jar`.
+
+| What | Status | Evidence |
+|---|---|---|
+| Build: MDG 2.0.150 vanilla mode (`common`) + NeoForge 21.1.268, Loom 1.19.7 `net.fabricmc.fabric-loom-remap` + `officialMojangMappings()` + Parchment, Gradle 9.9.4 on JDK 25, toolchain 21 | CONFIRMED | `./gradlew build` in `mc/1.21.1` compiles both loaders and the testmod source set. Loom's remapped jar lands in `fabric/build/libs` without classifier. |
+| NeoForge `displayTest` in `neoforge.mods.toml` | CORRECTED (not applicable) | No `DisplayTest`/`displayTest` anywhere in FML 4.0.45 or NeoForge 21.1 sources. The key is Forge-only (1.19.2/1.20.1). NeoForge lets vanilla clients in when no non-optional payload is registered (`NetworkRegistry.initializeOtherConnection`, l.398). |
+| EULA in dev on NeoForge | NEW | `Eula.<init>`: `agreed = SharedConstants.IS_RUNNING_IN_IDE \|\| GameTestHooks.isGametestServer() \|\| readFile()`, and NeoForge patches `IS_RUNNING_IN_IDE = !FMLLoader.isProduction()` → dev servers need no `eula.txt`. Fabric dev servers do need it (observed: "You need to agree to the EULA"). |
+| `@Mod` constructor `(IEventBus, ModContainer)`, `RegisterCommandsEvent`, `ModContainer.getModInfo().getVersion()` | CONFIRMED | Compiles; dev server prints `Moving Day 1.0.0-alpha.1 (NeoForge, Minecraft 1.21.1)` for `/movingday` over RCON. |
+| Fabric `CommandRegistrationCallback` (v2), `FabricLoader.getModContainer` | CONFIRMED | Compiles; Fabric dev server logs `Moving Day 1.0.0-alpha.1 on Fabric (Minecraft 1.21.1)`. |
+| `SharedConstants.getCurrentVersion().getName()` | CONFIRMED | Returns `1.21.1`. |
+| `CommandSourceStack.sendSuccess(Supplier<Component>, boolean)` | CONFIRMED | Compiles on 1.21.1 (R2 A13). |
+| 1.21.1 `BaseEntityBlock.codec()`, `useWithoutItem`, `BaseContainerBlockEntity.loadAdditional/saveAdditional(CompoundTag, HolderLookup.Provider)`, `BlockEntityType.Builder.of(..).build(null)`, `ResourceLocation.fromNamespaceAndPath` | CONFIRMED | Testmod compiles on both loaders. |
+| GameTest on NeoForge 1.21.1: `@GameTestHolder(ns)` + `@PrefixGameTestTemplate(false)` + `@GameTest(template="empty")`; template id is `<GameTestHolder ns>:<template>`; tests run only for namespaces in `neoforge.enabledGameTestNamespaces` | CONFIRMED | `GameTestRegistry` l.57, l.142-144 (NeoForge patch). No `EmptyTemplate` helper exists on 1.21.1 → the testmod ships `data/movingday_testmod/structure/empty.nbt` (8×8×8, DataVersion 3955; folder is `structure/`, `StructureTemplateManager` l.54). `runGameTestServer`: "All 2 required tests passed". |
+| GameTest on Fabric 1.21.1: class `implements FabricGameTest`, entrypoint `fabric-gametest`, system properties `fabric-api.gametest` and `fabric-api.gametest.report-file` | CONFIRMED | `FabricGameTestHelper` l.46, l.67 (fabric-gametest-api-v1 2.0.6). Full template ids (`movingday_testmod:empty`) work. A run with zero tests fails with "No test functions were given!". `runGametest`: "All 2 required tests passed". |
+| Vanilla client joins the NeoForge 1.21.1 dedicated server with Moving Day | CONFIRMED | MDG vanilla-mode client (`:common:runVanillaClient -PjoinServer=localhost:25565`, no loader) logged in, stayed connected and received chat. First launch must set `onboardAccessibility:false` in `options.txt`, otherwise `AccessibilityOnboardingScreen` runs before quick-play (`Minecraft.buildInitialScreens`/`addInitialScreens`). |

@@ -1,0 +1,56 @@
+plugins {
+    id 'movingday-loader'
+    id 'net.neoforged.moddev'
+}
+
+sourceSets.testmod {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+}
+
+neoForge {
+    version = neoforge_version
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    addModdingDependenciesTo(sourceSets.testmod)
+
+    mods {
+        movingday {
+            sourceSet sourceSets.main
+        }
+        movingday_testmod {
+            sourceSet sourceSets.testmod
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty('neoforge.enabledGameTestNamespaces', 'movingday,movingday_testmod')
+            ideName = "NeoForge ${it.name.capitalize()} (1.21.1)"
+        }
+        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            loadedMods = [mods.movingday]
+        }
+        // Dedicated server with the testmod, for manual testing.
+        testmodServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/testmod-server')
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/gametest')
+        }
+        client {
+            client()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/client')
+        }
+    }
+}

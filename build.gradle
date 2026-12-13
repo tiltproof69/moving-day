@@ -19,8 +19,8 @@ def versionTasks = mcBuilds.collect { dir ->
         group = 'build'
         description = "Builds Moving Day for Minecraft ${dir.name} (all loaders)."
         workingDir = dir
-        commandLine = isWindows ? ['cmd', '/c', 'gradlew.bat', 'build', '--console=plain']
-                                : ['./gradlew', 'build', '--console=plain']
+        commandLine = isWindows ? ['cmd', '/c', new File(dir, 'gradlew.bat').absolutePath, 'build', '--console=plain']
+                                : [new File(dir, 'gradlew').absolutePath, 'build', '--console=plain']
     }
 }
 
@@ -31,7 +31,7 @@ tasks.register('collectJars', Copy) {
     into(layout.buildDirectory.dir('dist'))
     mcBuilds.each { dir ->
         from(fileTree(dir) {
-            include('*/build/libs/movingday-*.jar')
+            include('neoforge/build/libs/movingday-*.jar', 'forge/build/libs/movingday-*.jar', 'fabric/build/libs/movingday-*.jar')
             exclude('**/*-sources.jar', '**/*-javadoc.jar', '**/*-dev*.jar')
         }) {
             eachFile { it.path = it.name }

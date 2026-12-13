@@ -1,0 +1,46 @@
+// Convention for loader projects (neoforge/, fabric/): compiles the sources of common/ (and core/) into the jar.
+plugins {
+    id 'movingday-common'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+    commonResources {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    compileOnly(project(':common'))
+    commonJava(project(path: ':common', configuration: 'commonJava'))
+    commonResources(project(path: ':common', configuration: 'commonResources'))
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+processResources {
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+tasks.named('sourcesJar', Jar) {
+    dependsOn(configurations.commonJava)
+    from(configurations.commonJava)
+    dependsOn(configurations.commonResources)
+    from(configurations.commonResources)
+}
+
+// The testmod (SPEC 7.1) lives in <repo>/testmod/<mc>/{common,<loader>} and is compiled as the
+// 'testmod' source set of this project. It is only used by dev runs and GameTests and never ends up in the jar.
+def testmodRoot = new File(repoRoot as File, "testmod/${minecraft_version}")
+sourceSets {
+    testmod {
+        java.srcDirs = [new File(testmodRoot, 'common/src/main/java'), new File(testmodRoot, "${project.name}/src/main/java")]
+        resources.srcDirs = [new File(testmodRoot, 'common/src/main/resources'), new File(testmodRoot, "${project.name}/src/main/resources")]
+    }
+}

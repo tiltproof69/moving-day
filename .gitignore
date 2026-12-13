@@ -28,3 +28,4 @@ tools/crash-harness/work/
 # OS
 .DS_Store
 Thumbs.db
+*.log

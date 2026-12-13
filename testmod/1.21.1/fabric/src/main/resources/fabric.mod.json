@@ -1,0 +1,21 @@
+{
+    "schemaVersion": 1,
+    "id": "movingday_testmod",
+    "version": "0.0.0",
+    "name": "Moving Day Testmod",
+    "description": "A tiny \"leaving\" mod used by Moving Day's dev runs and GameTests. Never shipped.",
+    "license": "MIT",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "com.marvvinekk.movingday.testmod.fabric.TestmodFabric"
+        ],
+        "fabric-gametest": [
+            "com.marvvinekk.movingday.testmod.fabric.FabricSmokeTests"
+        ]
+    },
+    "depends": {
+        "movingday": "*",
+        "fabric-api": "*"
+    }
+}
