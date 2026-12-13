@@ -1,0 +1,49 @@
+// Root orchestration build.
+//
+//   ./gradlew buildAll   -> core tests + every mc/<version> build (each with its own wrapper and JDK 25 daemon),
+//                           then copies the release jars into build/dist/
+//   ./gradlew build_1.21.1 (etc.) -> a single version
+//
+// A version folder takes part as soon as it contains a settings.gradle.
+
+import org.gradle.internal.os.OperatingSystem
+
+def mcBuilds = (file('mc').listFiles() ?: [] as File[])
+        .findAll { it.isDirectory() && new File(it, 'settings.gradle').exists() }
+        .sort { it.name }
+
+def isWindows = OperatingSystem.current().isWindows()
+
+def versionTasks = mcBuilds.collect { dir ->
+    tasks.register("build_${dir.name}", Exec) {
+        group = 'build'
+        description = "Builds Moving Day for Minecraft ${dir.name} (all loaders)."
+        workingDir = dir
+        commandLine = isWindows ? ['cmd', '/c', 'gradlew.bat', 'build', '--console=plain']
+                                : ['./gradlew', 'build', '--console=plain']
+    }
+}
+
+tasks.register('collectJars', Copy) {
+    group = 'build'
+    description = 'Copies the release jar of every version and loader into build/dist.'
+    mustRunAfter(versionTasks)
+    into(layout.buildDirectory.dir('dist'))
+    mcBuilds.each { dir ->
+        from(fileTree(dir) {
+            include('*/build/libs/movingday-*.jar')
+            exclude('**/*-sources.jar', '**/*-javadoc.jar', '**/*-dev*.jar')
+        }) {
+            eachFile { it.path = it.name }
+            includeEmptyDirs = false
+        }
+    }
+}
+
+tasks.register('buildAll') {
+    group = 'build'
+    description = 'Runs core tests and builds every Minecraft version and loader.'
+    dependsOn(':core:build')
+    dependsOn(versionTasks)
+    finalizedBy('collectJars')
+}

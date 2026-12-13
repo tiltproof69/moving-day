@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    // Resolves and downloads the Java toolchains (17/21/25) and the JDK 25 Gradle daemon (see gradle/gradle-daemon-jvm.properties).
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// Root build: the pure-Java core plus orchestration of the per-version builds under mc/<version>.
+// Every mc/<version> folder is its own Gradle build (MultiLoader-Template layout) and is NOT included here,
+// because Loom and ModDevGradle of different eras must not share one Gradle build.
+rootProject.name = 'moving-day'
+include('core')

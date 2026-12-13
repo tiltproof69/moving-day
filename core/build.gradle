@@ -1,0 +1,36 @@
+// Pure Java 17, no Minecraft. These sources are compiled INTO each mod jar by every mc/<version> build
+// (see mc/<version>/build-logic), so this project's own jar is only used for tests.
+plugins {
+    id 'java-library'
+}
+
+group = 'com.marvvinekk.movingday'
+version = '0'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.compilerArgs.addAll(['-Xlint:all,-serial', '-Werror'])
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation(platform('org.junit:junit-bom:5.13.4'))
+    testImplementation('org.junit.jupiter:junit-jupiter')
+    testRuntimeOnly('org.junit.platform:junit-platform-launcher')
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events('failed', 'skipped')
+        exceptionFormat = 'full'
+    }
+}
