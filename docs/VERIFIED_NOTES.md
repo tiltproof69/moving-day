@@ -255,3 +255,20 @@ Setup (`gradle/publishing.gradle`, applied from each loader's `build.gradle`; a 
 - The P6 `-beta` jar suffix for NeoForge 26.4 was dropped to keep the required file-name pattern; beta stays in the release channel and the description.
 
 Results: `publishMods` dry run and `publishInfo` on all nine version × loader projects (exit 0; loader, Minecraft version, Java 17/21/25, CurseForge client+server, Modrinth `SERVER_ONLY_CLIENT_OPTIONAL` as expected). `publishGithub` dry run with the nine release jars: main file plus eight additional files. No tokens were set in the environment. The workflow files were reviewed by hand only (no YAML parser or actionlint on this machine); they run for the first time on GitHub.
+
+## P9 — launch material
+
+- Showcase datapack (`showcase/datapack`, data pack format 48, function folder `function/`, macro functions):
+  tested on the 1.21.1 NeoForge dev servers. With the testmod (`test_with_testmod`): room built, 9 containers filled
+  through `/item replace block` (5,305 items), `/movingday scan here 12` found all 9. On the plain server with a
+  vanilla 1.21.1 client: the player kit (`give` with `container` and `custom_name` components, `item replace entity
+  @s enderchest.N`) worked and `/movingday scan me` counted loose, shulker-nested and ender-chest items.
+- A vanilla client cannot join a server running the testmod (it registers blocks): disconnect while decoding
+  `level_chunk_with_light`. Expected; Moving Day itself registers nothing.
+- Not verified: the Expanded Storage and Sophisticated Storage block/item ids in `build.mcfunction`, whether
+  Expanded Storage block entities are vanilla `Container`s, and whether Sophisticated Storage's shulker box item
+  exposes `Capabilities.ItemHandler.ITEM` (shot 5). Those mods were not downloaded. `showcase/README.md` and
+  `SHOTLIST.md` say so and give fallbacks.
+- Docs quote real strings from `en_us.json`: crate names are `Moving Crate: <block> from x y z` (SPEC §3's
+  "·" form is not what the code writes); parcel lore is "From:", "Packed <date>", "Right-click to open once … is
+  installed".

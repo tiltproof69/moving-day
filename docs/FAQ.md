@@ -14,7 +14,7 @@ No. Moving Day only works while the leaving mod is still installed, because it u
 move things out. After a removal, a recovery tool such as Worldsure is the right choice.
 
 ### What is a Moving Crate?
-A vanilla barrel named `Moving Crate · <block> · x y z`, placed where the leaving block stood. Slot 0 holds a packing
+A vanilla barrel named `Moving Crate: <block> from x y z`, placed where the leaving block stood. Slot 0 holds a packing
 slip (a written book) listing everything inside. If one barrel is not enough, more are stacked above it in the same
 chunk column.
 

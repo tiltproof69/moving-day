@@ -126,7 +126,7 @@ the mod you want to remove still installed.
    there), then `pack loaded`.
 3. `pack me` turns the items in your inventory and ender chest into parcels.
 4. Save and quit, remove the mod's jar, and load the world. Your things are in barrels named
-   `Moving Crate · <block> · x y z` and in parcels.
+   `Moving Crate: <block> from x y z` and in parcels.
 
 Keep Moving Day installed if you might bring the mod back: parcels open again when it is installed. Back up the
 world first (the backup phrase is there to remind you).
