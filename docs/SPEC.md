@@ -38,7 +38,7 @@ This spec was reviewed by an independent product red team (`docs/research/R1_pro
 ### 4.1 Local plan file
 ```jsonc
 {
-  "$schema": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+  "$schema": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",
   "formatVersion": 1,
   "pack": { "name": "My Pack", "version": "5.3" },
   "notice": "Optional one-line message shown with the leaving-soon card.",

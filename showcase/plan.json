@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+  "$schema": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",
   "formatVersion": 1,
   "pack": { "name": "Showcase Pack", "version": "5.3" },
   "notice": "Back up your base before 6.0. Questions? Ask in #help.",

@@ -1,7 +1,7 @@
 modLoader = "javafml"
 loaderVersion = "${forge_loader_version_range}"
 license = "${license}"
-issueTrackerURL = "https://github.com/Marvvinekk/moving-day/issues"
+issueTrackerURL = "https://github.com/tiltproof69/moving-day/issues"
 
 [[mods]]
 modId = "${mod_id}"

@@ -86,7 +86,7 @@ publishMods {
         github {
             accessToken = env('GITHUB_TOKEN')
             // The repository the workflow runs in (set by GitHub Actions), so a renamed or moved repository still works.
-            repository = env('GITHUB_REPOSITORY').orElse('Marvvinekk/moving-day')
+            repository = env('GITHUB_REPOSITORY').orElse('tiltproof69/moving-day')
             commitish = env('GITHUB_SHA').orElse('main')
             tagName = env('GITHUB_REF_NAME').orElse("v${modVersion}")
             displayName = "${mod_name} ${modVersion}"

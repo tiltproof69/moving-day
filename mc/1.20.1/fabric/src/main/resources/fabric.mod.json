@@ -8,8 +8,8 @@
         "${mod_author}"
     ],
     "contact": {
-        "sources": "https://github.com/Marvvinekk/moving-day",
-        "issues": "https://github.com/Marvvinekk/moving-day/issues"
+        "sources": "https://github.com/tiltproof69/moving-day",
+        "issues": "https://github.com/tiltproof69/moving-day/issues"
     },
     "license": "${license}",
     "icon": "${mod_id}.png",

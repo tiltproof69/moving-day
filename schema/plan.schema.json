@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+  "$id": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",
   "title": "Moving Day plan",
   "description": "config/movingday/plan.json (and remote plans): which mods, items, blocks or tags leave the pack, and what Moving Day does with them.",
   "type": "object",

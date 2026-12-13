@@ -7,7 +7,7 @@ public record Plan(int formatVersion, PackInfo pack, String notice, Remote remot
                    Auto auto, Reminders reminders) {
     public static final int FORMAT_VERSION = 1;
     public static final String SCHEMA_URL =
-            "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json";
+            "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json";
 
     public static final Plan EMPTY = new Plan(FORMAT_VERSION, null, null, null, List.of(), Auto.DEFAULT,
             Reminders.DEFAULT);

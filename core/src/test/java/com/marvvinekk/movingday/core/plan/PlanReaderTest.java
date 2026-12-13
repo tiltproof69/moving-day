@@ -17,7 +17,7 @@ class PlanReaderTest {
     /** The example from SPEC 4.1, comments included. */
     static final String SPEC_EXAMPLE = """
             {
-              "$schema": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+              "$schema": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",
               "formatVersion": 1,
               "pack": { "name": "My Pack", "version": "5.3" },
               "notice": "Optional one-line message shown with the leaving-soon card.",

@@ -49,7 +49,7 @@ and Traveler's Backpack, every item accounted for. Details: [docs/COMPATIBILITY.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+  "$schema": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",
   "formatVersion": 1,
   "pack": { "name": "My Pack", "version": "5.3" },
   "leaving": [
