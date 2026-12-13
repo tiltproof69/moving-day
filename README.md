@@ -9,6 +9,10 @@ Server-side · Forge · NeoForge · Fabric · Minecraft 1.19.2 → 26.4 · No ot
 
 <p align="center"><img src="assets/moving-day-icon-400.png" width="160" alt="Moving Day icon: a cardboard moving box"></p>
 
+<p align="center"><a href="https://discord.gg/tP9PZvUNjW"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a> <a href="https://ko-fi.com/marvvinekk"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white" alt="Ko-fi"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a></p>
+
+<p align="center"><img src="showcase/shots/01-pack-room.gif" width="640" alt="A room full of Iron Chests packed into labelled barrels in one go"></p>
+
 ## What it does
 
 - **Warns before it's too late.** On login, players see what is leaving, in which pack version and why, with
@@ -196,3 +200,7 @@ cd mc/1.21.1 && ./gradlew build :neoforge:runGameTestServer :fabric:runGametest
 ## License
 
 MIT. **You may include Moving Day in any modpack, on any platform, without asking.**
+
+## Help and contributing
+
+Bugs and ideas: [open an issue](https://github.com/tiltproof69/moving-day/issues/new/choose). Questions: [Discord](https://discord.gg/tP9PZvUNjW). Translations and code: see [CONTRIBUTING.md](CONTRIBUTING.md).

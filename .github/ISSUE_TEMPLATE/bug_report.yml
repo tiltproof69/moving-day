@@ -1,0 +1,53 @@
+name: Bug report
+description: Something went wrong, or an item went missing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! The more of this you fill in, the faster it gets fixed.
+  - type: input
+    id: mc
+    attributes:
+      label: Minecraft version
+      placeholder: "1.21.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: loader
+    attributes:
+      label: Loader
+      options: [NeoForge, Forge, Fabric]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Moving Day version
+      placeholder: "1.0.0-alpha.1"
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: Modpack (if any)
+      placeholder: "name and version, or 'none'"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and report
+      description: |
+        Paste your latest.log (or a link to mclo.gs). If items went missing, also attach the report
+        from /movingday report and the files in <world>/movingday/.
+  - type: textarea
+    id: plan
+    attributes:
+      label: plan.json
+      description: Your config/movingday/plan.json, if you use one.
+      render: json

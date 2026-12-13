@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and chat
+    url: https://discord.gg/tP9PZvUNjW
+    about: Ask questions or just say hi on Discord.
+  - name: Plan file guide
+    url: https://github.com/tiltproof69/moving-day/blob/main/docs/plan-cookbook.md
+    about: Examples for config/movingday/plan.json.

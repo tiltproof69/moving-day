@@ -1,0 +1,15 @@
+name: Idea or mod support request
+description: Suggest a feature, or ask for a mod to be supported
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: For mod support, say which mod and which of its blocks or items don't pack the way you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it help?
