@@ -38,6 +38,12 @@ public final class CommonEvents {
     /** Language is known only after the client reports its options (R2 A8): wait 40 ticks after login. */
     public static final int LOGIN_DELAY_TICKS = 40;
 
+    /**
+     * A client that is still busy when it joins (first start, a big pack) can report its options seconds later. While
+     * the language still reads as the default "en_us", keep checking once a second until this many ticks after login.
+     */
+    public static final int LANGUAGE_WAIT_TICKS = 200;
+
     private CommonEvents() {
     }
 
@@ -113,7 +119,7 @@ public final class CommonEvents {
         if (st == null) {
             return;
         }
-        st.later(LOGIN_DELAY_TICKS, () -> {
+        afterLanguage(st, player, LANGUAGE_WAIT_TICKS - LOGIN_DELAY_TICKS, () -> {
             if (player.hasDisconnected()) {
                 return;
             }
@@ -135,6 +141,19 @@ public final class CommonEvents {
                 opNotices(st, player);
             }
         });
+    }
+
+    private static void afterLanguage(ServerState st, ServerPlayer player, int ticksLeft, Runnable task) {
+        st.later(LOGIN_DELAY_TICKS, () -> waitForLanguage(st, player, ticksLeft, task));
+    }
+
+    private static void waitForLanguage(ServerState st, ServerPlayer player, int ticksLeft, Runnable task) {
+        String lang = MovingDay.platform().language(player);
+        if (ticksLeft > 0 && !player.hasDisconnected() && (lang == null || "en_us".equals(lang))) {
+            st.later(20, () -> waitForLanguage(st, player, ticksLeft - 20, task));
+            return;
+        }
+        task.run();
     }
 
     private static void opNotices(ServerState st, ServerPlayer player) {

@@ -1,0 +1,68 @@
+plugins {
+    id 'movingday-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+sourceSets.testmod {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    addModdingDependenciesTo(sourceSets.testmod)
+
+    mods {
+        movingday {
+            sourceSet sourceSets.main
+        }
+        movingday_testmod {
+            sourceSet sourceSets.testmod
+        }
+    }
+
+    runs {
+        configureEach {
+            systemProperty('forge.enabledGameTestNamespaces', 'movingday,movingday_testmod')
+            ideName = "Forge ${it.name.capitalize()} (1.19.2)"
+        }
+        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            loadedMods = [mods.movingday]
+        }
+        // Dedicated server with the testmod, for manual testing.
+        testmodServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/testmod-server')
+        }
+        // Dedicated server with the testmod for tools/crash-harness.
+        crashServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('build/crash-harness')
+            programArgument('--nogui')
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/gametest')
+        }
+        client {
+            client()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/client')
+        }
+    }
+}
+
+// The release jar is the reobfuscated (SRG) one.
+jar {
+    finalizedBy('reobfJar')
+}

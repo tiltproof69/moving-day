@@ -196,10 +196,41 @@ Everything else in the mod compiled unchanged from 26.1.2 (ValueInput/ValueOutpu
 - GameTests: NeoForge 17/17 and Fabric 17/17 required tests passed (16 Moving Day tests plus vanilla `always_pass`; JUnit XML with 0 failures). The smoke test `command_registered` now parses `movingday scan here 4` through the server's `ParseBox` and calls `unpack()`, so it fails if any node has a lambda requirement or a Brigadier argument type.
 - Crash harness (`--mc 26.4 --kills 4 --blocks 960 --seed 2002`): PASS on NeoForge and Fabric. Baseline 411801 items, 166 kinds, hash `44eafc24bb06ade4` (identical to 26.1.2); unchanged after each of the 4 kills; final 960 crates, 0 leaving, 0 unreadable.
 - Dev servers (Moving Day only) on both loaders: `/movingday` and `/movingday pack loaded` over RCON work (the empty-server pause warning appears). A vanilla 26.4 client (`lang:pl_pl`) joined each server, received the command tree without disconnecting, got the leaving-soon card in Polish ~2 s after login and stayed connected.
-- Release jars: `movingday-neoforge-26.4-beta-1.0.0-alpha.1.jar` (NeoForge range `[26.4.0.25-beta,)`, Minecraft `[26.4, 26.5)`, beta note in the description) and `movingday-fabric-26.4-1.0.0-alpha.1.jar` (`"environment": "*"`, `minecraft` `26.4`, `java >=25`); no testmod classes.
+- Release jars: `movingday-neoforge-26.4-1.0.0-alpha.1.jar` (P6 commit: `-26.4-beta-`; P8 dropped the suffix so every file is `movingday-<loader>-<mc>-<version>.jar`) (NeoForge range `[26.4.0.25-beta,)`, Minecraft `[26.4, 26.5)`, beta note in the description) and `movingday-fabric-26.4-1.0.0-alpha.1.jar` (`"environment": "*"`, `minecraft` `26.4`, `java >=25`); no testmod classes.
 
 ### P6 decisions
 - Commands: the 26.4 copy of `MovingDayCommands` uses `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)` on every op node and the vanilla `IntegerArgument`/`StringArgument`. Ops are still checked inside the handlers with `permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)` where a command mixes op and non-op branches.
 - "Beta" for NeoForge 26.4 is a build property (`<loader>_release_type`), not a code difference.
 - The Fabric jar depends on exactly `minecraft 26.4` (as every Fabric build does: `${minecraft_version}`), while the NeoForge range accepts 26.4.x. A 26.4.1 hotfix would need a Fabric rebuild; left as is (listed in the open questions).
 - The dev servers' flat-world settings copied from 26.1.2 log "No key layers in MapLike[{}]" on 26.4 (dev `server.properties` only, not shipped).
+
+## Minecraft 1.19.2 — Forge (P7)
+
+Versions: Forge `1.19.2-43.5.2` (latest 1.19.2 build on maven.minecraftforge.net), Parchment `2022.11.27`, MDG Legacy 2.0.150 (R2 listed 1.19.2 as untested under MDG Legacy: it works, including `reobfJar` and the vanilla-client run). Read in the Forge 43.5.2 sources jar and the vanilla 1.19.2 sources (`common/build/moddev/artifacts`), and confirmed by compiling and running.
+
+| Area | 1.20.1 | 1.19.2 (verified) |
+|---|---|---|
+| Registries | `BuiltInRegistries.ITEM`, `Registries.ITEM` | `net.minecraft.core.Registry.ITEM` and `Registry.ITEM_REGISTRY` (`BLOCK_REGISTRY`, `DIMENSION_REGISTRY`, `BLOCK_ENTITY_TYPE_REGISTRY`); `Registry.getTag(TagKey)` |
+| Registry access type | `HolderLookup.Provider` | does not exist (1.19.3); `RegistryAccess` (`level.registryAccess()`) |
+| Chat text with fallback | `Component.translatableWithFallback` | does not exist (1.19.4). `Component.translatable(<server-side template>, args)`: a missing key is used as the format string with the same `%s` substitution (`TranslatableContents`), so vanilla clients see the same text |
+| Command feedback | `sendSuccess(Supplier<Component>, boolean)` | `sendSuccess(Component, boolean)` (R2 A13) |
+| Entity level | `entity.level()`, `player.serverLevel()` | `entity.getLevel()`, `ServerPlayer.getLevel()` (returns `ServerLevel`) |
+| Stack copy with count | `ItemStack.copyWithCount` | does not exist; `Stacks.copyWithCount` (copy + `setCount`) |
+| Block position from a vector | `BlockPos.containing(Vec3)` | `new BlockPos(Position)` (floors) |
+| Data version | `getDataVersion().getVersion()` | same (`WorldVersion.getWorldVersion()` is a default method that returns it) |
+| Item `Count` | byte | byte; stacks are split at `min(maxStackSize, 64)` as everywhere |
+| Client language | Forge `ServerPlayer.getLanguage()` | same (Forge patch, `ServerPlayer` l.1563-1569, set in `updateOptions`) |
+| `displayTest` in mods.toml | supported | supported (`IGNORE_SERVER_VERSION`; vanilla client joined) |
+| Pack format | 15 | 9 (the testmod's too) |
+| Testmod only | `GameTestHelper.assertTrue`, `Properties.of()`, `new ServerPlayer(server, level, profile)`, `PlayerList.placeNewPlayer` in GameTests | no `assertTrue` (local `Check.assertTrue` throws `GameTestAssertException`); `Properties.of(Material)`; `ServerPlayer(..., ProfilePublicKey)` (null); `placeNewPlayer` reads the profile cache, which the GameTest server lacks (NPE), so the mock player gets a `ServerGamePacketListenerImpl` and `level.addNewPlayer` instead |
+| Vanilla client join argument | `--quickPlayMultiplayer host:port` | does not exist (1.20); `--server host --port port` |
+
+### P7 test results
+- Compile: `:common`, `:forge`, testmod. GameTests: 16/16 required tests passed (`movingday_testmod`). With the testmod's loader range still at `[47,)` Forge refused to load it and the Gradle task still ended BUILD SUCCESSFUL, so the pass line is what counts (CI greps it).
+- Crash harness (`--mc 1.19.2 --kills 4 --blocks 960 --seed 2002`): PASS. Baseline 411816 items, 166 kinds, hash `e2eace3c59c9818c` (the 1.19.2 item set differs slightly from 1.20.1+); unchanged after each kill (134, 135, 135, 141 crates persisted); final 960 crates, 0 leaving, 0 unreadable. Reconcile reported the unfinished batches and replayed nothing.
+- Dev server (Moving Day only): `/movingday` and `/movingday pack loaded` over RCON work. A vanilla 1.19.2 client joined, stayed connected and got the leaving-soon card.
+- Release jar `movingday-forge-1.19.2-1.0.0-alpha.1.jar`: SRG names, `displayTest = "IGNORE_SERVER_VERSION"`, loader `[43,)`, Forge `[43.5.2,)`, Minecraft `[1.19.2, 1.19.3)`, pack format 9, `en_us` + `pl_pl`, no testmod classes.
+
+### P7 decisions
+- **Late client language (1.19.2 and 1.20.1).** The first join of a cold vanilla 1.19.2 client got the card in English although the client was set to `pl_pl`; a second join got Polish. The client sends its options from `handleLogin` on its main thread, which was still busy (first-start resource loading, 22 s of DataFixer optimisation), so they reached the server after the 40-tick delay. Only these versions learn the language after login (1.20.2+ get it during configuration). Fix in 1.19.2 and 1.20.1 `CommonEvents`: after 40 ticks, while the language still reads as the default `en_us`, check once a second up to 200 ticks after login before sending the card. Measured: Polish client 2.7 s, English client 9.96 s after login. GameTests on 1.20.1 Forge and Fabric still 16/16.
+- No 26.x empty-server warning on 1.19.2 (servers do not pause when empty before 1.21.2).
