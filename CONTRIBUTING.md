@@ -9,6 +9,6 @@ Thanks for wanting to help!
   translate the values (not the keys) and open a pull request.
 - **Code:** each Minecraft version is its own Gradle build in `mc/<version>`; shared logic is in `core/`.
   Run `./gradlew :core:test` from the root, and the GameTests for the version you touched
-  (see "Building" in the [README](README.md)). Keep pull requests small, one change each.
+  (see [Building from source](README.md#building-from-source)). Keep pull requests small, one change each.
 
 Data safety comes first: a change must never let an item disappear or duplicate.
