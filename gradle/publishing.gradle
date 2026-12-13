@@ -1,0 +1,117 @@
+// Publishing for one loader project (P8), applied by every mc/<version>/build-logic movingday-loader convention.
+// Plugin: me.modmuss50.mod-publish-plugin (declared "apply false" in each mc/<version>/build.gradle).
+//
+// SAFE BY DEFAULT: every publish task is a dry run (files and metadata are written to build/publishMods/, nothing
+// is uploaded) unless the build is started with -Pmovingday.publish=true. Tokens and project ids only come from
+// environment variables (CURSEFORGE_TOKEN, MODRINTH_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID, GITHUB_TOKEN);
+// nothing secret lives in the repository.
+//
+//   ./gradlew :fabric:publishMods                         dry run of CurseForge + Modrinth for that jar
+//   ./gradlew :fabric:publishMods -Pmovingday.githubRelease=<dir with all release jars>
+//                                                         also a dry run of the single GitHub release (one build only)
+//
+// GitHub: the plugin creates one release per Gradle project, and every Minecraft version here is its own build, so
+// the GitHub platform is only added where -Pmovingday.githubRelease is given (publish.yml does that for one build,
+// after collecting every jar into that directory).
+
+apply plugin: 'me.modmuss50.mod-publish-plugin'
+
+def loaderNames = [forge: 'Forge', neoforge: 'NeoForge', fabric: 'Fabric']
+def loaderName = loaderNames[project.name] ?: project.name
+def modVersion = project.version.toString()
+def releaseJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-${modVersion}.jar")
+
+// The least stable of the mod's own channel (from its version) and the loader's (<loader>_release_type).
+def channel = modVersion.contains('alpha') ? 'alpha' : modVersion.contains('beta') ? 'beta' : 'release'
+def loaderChannel = project.findProperty('release_type') ?: 'release'
+def order = [alpha: 0, beta: 1, release: 2]
+def effective = order[loaderChannel] < order[channel] ? loaderChannel : channel
+
+// Changelog: the "## [<version>]" section of CHANGELOG.md at the repository root.
+def changelogText = providers.provider {
+    def file = new File(repoRoot as File, 'CHANGELOG.md')
+    if (!file.exists()) {
+        throw new GradleException("CHANGELOG.md is missing at the repository root")
+    }
+    def lines = file.readLines('UTF-8')
+    def start = lines.findIndexOf { it.startsWith("## [${modVersion}]") }
+    if (start < 0) {
+        throw new GradleException("CHANGELOG.md has no '## [${modVersion}]' section")
+    }
+    def rest = lines.drop(start + 1)
+    def end = rest.findIndexOf { it.startsWith('## [') }
+    (end < 0 ? rest : rest.take(end)).join('\n').trim()
+}
+
+def publishForReal = providers.gradleProperty('movingday.publish').map { it == 'true' }.orElse(false)
+def env = { String name -> providers.environmentVariable(name) }
+
+publishMods {
+    dryRun = publishForReal.map { !it }
+    file = releaseJar
+    version = modVersion
+    displayName = "${mod_name} ${modVersion} (${loaderName} ${minecraft_version})"
+    changelog = changelogText
+    type = effective == 'alpha' ? ALPHA : effective == 'beta' ? BETA : STABLE
+    modLoaders.add(project.name)
+
+    curseforge {
+        accessToken = env('CURSEFORGE_TOKEN')
+        // Placeholder for dry runs; the real id comes from the CURSEFORGE_PROJECT_ID secret.
+        projectId = env('CURSEFORGE_PROJECT_ID').orElse('0')
+        minecraftVersions.add(minecraft_version)
+        javaVersions.add(JavaVersion.toVersion(java_version))
+        // CurseForge environment: Client & Server (the mod runs on dedicated and integrated servers).
+        client = true
+        server = true
+        // No relations: no dependencies besides the loader.
+    }
+
+    modrinth {
+        accessToken = env('MODRINTH_TOKEN')
+        projectId = env('MODRINTH_PROJECT_ID').orElse('placeholder')
+        minecraftVersions.add(minecraft_version)
+        // Server required, client optional (vanilla clients can join).
+        environment = SERVER_ONLY_CLIENT_OPTIONAL
+    }
+
+    def githubDir = providers.gradleProperty('movingday.githubRelease')
+    if (githubDir.isPresent()) {
+        github {
+            accessToken = env('GITHUB_TOKEN')
+            repository = 'Marvvinekk/moving-day'
+            commitish = env('GITHUB_SHA').orElse('main')
+            tagName = env('GITHUB_REF_NAME').orElse("v${modVersion}")
+            displayName = "${mod_name} ${modVersion}"
+            // Every release jar of every version, collected by publish.yml (this build's own jar is "file").
+            additionalFiles.from(fileTree(githubDir.get()) {
+                include 'movingday-forge-*.jar', 'movingday-neoforge-*.jar', 'movingday-fabric-*.jar'
+                exclude '*-sources.jar'
+                exclude releaseJar.get().asFile.name
+            })
+        }
+    }
+}
+
+// The release jar must exist (Forge: reobfJar, Fabric 1.20.1/1.21.1: remapJar, others: jar) before publishing.
+tasks.matching { it.name in ['publishCurseforge', 'publishModrinth', 'publishGithub'] }.configureEach {
+    dependsOn('assemble')
+}
+
+// Prints what the publish tasks would send, read back from the plugin's configuration (dry runs do not log it).
+tasks.register('publishInfo') {
+    group = 'publishing'
+    description = 'Shows the release type, loaders, game versions and environments of each publish target.'
+    def ext = publishMods
+    doLast {
+        def cf = ext.platforms.getByName('curseforge')
+        def mr = ext.platforms.getByName('modrinth')
+        println "file:        ${ext.file.get().asFile.name}"
+        println "dry run:     ${ext.dryRun.get()}"
+        println "type:        ${ext.type.get()}"
+        println "loaders:     ${ext.modLoaders.get()}"
+        println "curseforge:  minecraft=${cf.minecraftVersions.get()} java=${cf.javaVersions.get()} client=${cf.client.get()} server=${cf.server.get()} project=${cf.projectId.get()}"
+        println "modrinth:    minecraft=${mr.minecraftVersions.get()} environment=${mr.environment.get()} project=${mr.projectId.get()}"
+        println "github:      ${ext.platforms.findByName('github') != null ? 'yes' : 'no (only with -Pmovingday.githubRelease)'}"
+    }
+}

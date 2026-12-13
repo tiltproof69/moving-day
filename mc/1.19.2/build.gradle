@@ -1,4 +1,6 @@
 plugins {
     // MDG Legacy: MinecraftForge 1.17-1.20.1 (here 1.19.2), reobfJar to SRG.
     id 'net.neoforged.moddev.legacyforge' version '2.0.150' apply false
+    // Publishing (P8, gradle/publishing.gradle); dry run unless -Pmovingday.publish=true.
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
 }

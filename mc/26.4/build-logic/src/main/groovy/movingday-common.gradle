@@ -13,12 +13,12 @@ group = shared.getProperty('group')
 version = shared.getProperty('mod_version')
 
 // Release channel per loader (<loader>_release_type in gradle.properties; P8 publishing reads it too).
-// "beta" marks builds for a loader that is itself still in beta (NeoForge 26.4).
+// "beta" marks builds for a loader that is itself still in beta (NeoForge 26.4): release channel and description.
 project.ext.set('release_type', project.findProperty("${project.name}_release_type") ?: 'release')
 
 base {
-    // Release jars: movingday-<loader>-<mc>[-beta]-<version>.jar
-    archivesName = "${mod_id}-${project.name}-${minecraft_version}" + (release_type == 'beta' ? '-beta' : '')
+    // Release jars: movingday-<loader>-<mc>-<version>.jar
+    archivesName = "${mod_id}-${project.name}-${minecraft_version}"
 }
 
 java {

@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to Moving Day. Versions follow [Semantic Versioning](https://semver.org/); the publishing
+setup reads the section whose heading matches the version being released.
+
+## [1.0.0-alpha.1]
+
+First public test build.
+
+- Warns players at login about mods that are leaving the pack (plan file `config/movingday/plan.json`), with
+  clickable **What do I have?** and **Pack my stuff** buttons. Works with vanilla clients: the mod is server-side only.
+- Packs blocks of leaving mods into named vanilla barrels and their items into parcels while the mod is still
+  installed, and unpacks them again. Every step is journalled, parcels are stored in a crash-safe ledger, and a
+  block is only removed after its contents are safely stored.
+- `/movingday scan`, `/movingday pack`, `/movingday unpack`, `/movingday report` and op tools for plans, recovery
+  and clean-up.
+- Messages in English and Polish, chosen per player from the client language.
+- Builds for Minecraft 1.19.2 (Forge), 1.20.1 (Forge, Fabric), 1.21.1 (NeoForge, Fabric), 26.1.2 (NeoForge,
+  Fabric) and 26.4 (Fabric, NeoForge beta).
+- Known limits: on 26.x a dedicated server with no players pauses after `pause-when-empty-seconds` (default 60), and
+  scans and packing wait until someone joins; Moving Day tells ops when this applies.

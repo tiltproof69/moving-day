@@ -62,3 +62,7 @@ neoForge {
 
 // the vanilla JUnit reporter does not create parent directories
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file('build/gametest').mkdirs() } }
+
+// Publishing (P8): CurseForge, Modrinth and the GitHub release; every task is a dry run unless
+// -Pmovingday.publish=true. See <repo>/gradle/publishing.gradle.
+apply from: new File(repoRoot as File, 'gradle/publishing.gradle')

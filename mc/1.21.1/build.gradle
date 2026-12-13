@@ -2,4 +2,6 @@ plugins {
     // Remapping Loom for Minecraft <= 1.21.11 (R2 A12). Loom >= 1.19 needs Gradle on JDK 25.
     id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
     id 'net.neoforged.moddev' version '2.0.150' apply false
+    // Publishing (P8, gradle/publishing.gradle); dry run unless -Pmovingday.publish=true.
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
 }

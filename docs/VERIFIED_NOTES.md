@@ -234,3 +234,24 @@ Versions: Forge `1.19.2-43.5.2` (latest 1.19.2 build on maven.minecraftforge.net
 ### P7 decisions
 - **Late client language (1.19.2 and 1.20.1).** The first join of a cold vanilla 1.19.2 client got the card in English although the client was set to `pl_pl`; a second join got Polish. The client sends its options from `handleLogin` on its main thread, which was still busy (first-start resource loading, 22 s of DataFixer optimisation), so they reached the server after the 40-tick delay. Only these versions learn the language after login (1.20.2+ get it during configuration). Fix in 1.19.2 and 1.20.1 `CommonEvents`: after 40 ticks, while the language still reads as the default `en_us`, check once a second up to 200 ticks after login before sending the card. Measured: Polish client 2.7 s, English client 9.96 s after login. GameTests on 1.20.1 Forge and Fabric still 16/16.
 - No 26.x empty-server warning on 1.19.2 (servers do not pause when empty before 1.21.2).
+
+## Publishing setup (P8) — nothing published
+
+`me.modmuss50.mod-publish-plugin` **2.2.1** (latest 2.2.x on the Gradle plugin portal), read in its sources jar:
+
+| API | Verified |
+|---|---|
+| `publishMods { dryRun; file; version; displayName; changelog; type; modLoaders }`, `ALPHA/BETA/STABLE` on the extension | `ModPublishExtension.kt`, `PublishOptions.kt`, `ReleaseType.kt` |
+| `curseforge { accessToken; projectId; minecraftVersions; javaVersions; client; server }` (at least one of client/server) | `Curseforge.kt` l.41-72, 239 |
+| `modrinth { accessToken; projectId; minecraftVersions; environment = SERVER_ONLY_CLIENT_OPTIONAL }` | `Modrinth.kt` l.58, `ModrinthEnvironment` ("server required, client optional") |
+| `github { accessToken; repository; commitish; tagName; additionalFiles }`; creates a draft release, then publishes it; one release per Gradle project unless `parent(...)` in the same project | `Github.kt` l.86-215 |
+| Task names `publish<Platform>` (`publishCurseforge`, `publishModrinth`, `publishGithub`) and the aggregate `publishMods` | `Platform.taskName`, `MppPlugin.kt` l.44-61 |
+| `accessToken` is `@Optional`; a dry run copies the file to `build/publishMods/<task>/`, logs name/version/changelog and writes a fake result, with no network | `Platform.kt` l.18-21, `PublishModTask.kt` l.54-75 |
+
+Setup (`gradle/publishing.gradle`, applied from each loader's `build.gradle`; a precompiled convention plugin cannot `apply from`, Gradle fails with "No service of type ClassLoaderScope"):
+- Dry run unless `-Pmovingday.publish=true`; ids and tokens only from environment variables; the GitHub platform only exists with `-Pmovingday.githubRelease=<dir>` (one release for all jars, made by the 26.4 Fabric build in `publish.yml`).
+- Release jar `build/libs/movingday-<loader>-<mc>-<version>.jar` on every loader (MDG Legacy puts the reobfuscated jar there and the dev jar in `build/devlibs`; Loom 1.20.1/1.21.1 the remapped one). Checked: the dry-run copies of the Forge jars contain SRG names and the Fabric 1.20.1/1.21.1 ones intermediary names.
+- Channel: the less stable of the mod version and `<loader>_release_type`; all nine jars are ALPHA for `1.0.0-alpha.1`.
+- The P6 `-beta` jar suffix for NeoForge 26.4 was dropped to keep the required file-name pattern; beta stays in the release channel and the description.
+
+Results: `publishMods` dry run and `publishInfo` on all nine version × loader projects (exit 0; loader, Minecraft version, Java 17/21/25, CurseForge client+server, Modrinth `SERVER_ONLY_CLIENT_OPTIONAL` as expected). `publishGithub` dry run with the nine release jars: main file plus eight additional files. No tokens were set in the environment. The workflow files were reviewed by hand only (no YAML parser or actionlint on this machine); they run for the first time on GitHub.
