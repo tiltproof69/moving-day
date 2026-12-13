@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Marvvinekk/moving-day/main/schema/plan.schema.json",
+  "title": "Moving Day plan",
+  "description": "config/movingday/plan.json (and remote plans): which mods, items, blocks or tags leave the pack, and what Moving Day does with them.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "formatVersion": {
+      "description": "Plan format version. Moving Day 1.x reads format 1.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1,
+      "default": 1
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 256 },
+        "version": { "$ref": "#/$defs/version", "description": "The pack version this file ships with." }
+      }
+    },
+    "notice": {
+      "description": "Optional one-line message shown with the leaving-soon card.",
+      "type": "string",
+      "maxLength": 256
+    },
+    "remote": {
+      "description": "Opt-in remote plan. Fetched with a plain GET (no identifiers) on server start and every refreshHours. HTTPS only.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://[^/@\\s]+(/.*)?$", "maxLength": 2048 },
+        "refreshHours": { "type": "integer", "minimum": 1, "maximum": 168, "default": 6 }
+      }
+    },
+    "leaving": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": { "$ref": "#/$defs/entry" }
+    },
+    "auto": {
+      "description": "Opt-in automatic packing. Ignored in remote plans.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "packInventoriesOnJoin": { "type": "boolean", "default": false },
+        "packBlocksOnChunkLoad": { "type": "boolean", "default": false }
+      }
+    },
+    "reminders": {
+      "description": "Login reminders. Ignored in remote plans.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onLogin": { "type": "boolean", "default": true },
+        "cooldownMinutes": { "type": "integer", "minimum": 1, "maximum": 10080, "default": 60 }
+      }
+    }
+  },
+  "$defs": {
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z._+-]{0,31}$"
+    },
+    "resourceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["match"],
+      "properties": {
+        "match": {
+          "description": "mod:<namespace>, item:<id>, block:<id> or tag:<item-or-block tag>.",
+          "type": "string",
+          "pattern": "^(mod:[a-z0-9_.-]{1,64}|(item|block):[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}|tag:#?[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256})$"
+        },
+        "removedIn": { "$ref": "#/$defs/version", "description": "Pack version that removes it." },
+        "reason": { "type": "string", "maxLength": 256 },
+        "message": { "type": "string", "maxLength": 256 },
+        "blocks": {
+          "description": "warn (default without block entity), pack (default with block entity), seal (whole block into a block parcel).",
+          "enum": ["warn", "pack", "seal"]
+        },
+        "items": {
+          "description": "warn, parcel (default), swap (needs replacement), keep.",
+          "enum": ["warn", "parcel", "swap", "keep"]
+        },
+        "replacement": { "$ref": "#/$defs/resourceId", "description": "Item id used by items: swap." }
+      },
+      "if": { "properties": { "items": { "const": "swap" } }, "required": ["items"] },
+      "then": { "required": ["replacement"] }
+    }
+  }
+}
