@@ -43,6 +43,14 @@ loom {
             source(sourceSets.testmod)
             runDir('runs/testmod-server')
         }
+        // Dedicated server with the testmod for tools/crash-harness.
+        crashServer {
+            server()
+            configName = 'Fabric Crash Harness Server (1.21.1)'
+            source(sourceSets.testmod)
+            runDir('build/crash-harness')
+            programArg('--nogui')
+        }
         gametest {
             server()
             configName = 'Fabric GameTest (1.21.1)'

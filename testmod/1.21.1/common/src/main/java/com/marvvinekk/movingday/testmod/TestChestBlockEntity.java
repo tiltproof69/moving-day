@@ -40,6 +40,12 @@ public class TestChestBlockEntity extends BaseContainerBlockEntity {
         return ChestMenu.threeRows(containerId, inventory, this);
     }
 
+    /** Puts a stack in a slot without the vanilla size clamp (oversized stacks for count-splitting tests). */
+    public void forceItem(int slot, ItemStack stack) {
+        items.set(slot, stack);
+        setChanged();
+    }
+
     @Override
     public int getContainerSize() {
         return items.size();

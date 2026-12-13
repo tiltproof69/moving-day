@@ -42,6 +42,14 @@ neoForge {
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/testmod-server')
         }
+        // Dedicated server with the testmod for tools/crash-harness (the harness writes server.properties, eula.txt and
+        // config into the game directory, then kills the process tree at random points).
+        crashServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('build/crash-harness')
+            programArgument('--nogui')
+        }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.testmod

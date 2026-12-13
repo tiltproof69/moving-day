@@ -11,7 +11,8 @@
             "com.marvvinekk.movingday.testmod.fabric.TestmodFabric"
         ],
         "fabric-gametest": [
-            "com.marvvinekk.movingday.testmod.fabric.FabricSmokeTests"
+            "com.marvvinekk.movingday.testmod.fabric.FabricSmokeTests",
+            "com.marvvinekk.movingday.testmod.fabric.FabricPackTests"
         ]
     },
     "depends": {

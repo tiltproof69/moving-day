@@ -154,10 +154,26 @@ public final class ParcelLedger implements Closeable {
         pendingOpened.remove(uuid);
     }
 
+    /** Parcels opened since the ledger was opened and not yet confirmed. */
+    public synchronized Set<UUID> pending() {
+        return Set.copyOf(pendingOpened);
+    }
+
     /** Phase 2: call after a successful world save. Marks every pending OPENING parcel OPENED. */
     public synchronized int confirmAfterSave() throws IOException {
+        return confirm(new ArrayList<>(pendingOpened));
+    }
+
+    /**
+     * Phase 2 for a subset: those that were already pending when an earlier save started (the Minecraft layer waits
+     * for one more save, because autosaves hand chunks to an asynchronous writer).
+     */
+    public synchronized int confirm(Collection<UUID> uuids) throws IOException {
         int n = 0;
-        for (UUID u : new ArrayList<>(pendingOpened)) {
+        for (UUID u : uuids) {
+            if (!pendingOpened.contains(u)) {
+                continue;
+            }
             Entry e = entries.get(u);
             if (e != null && e.state() == ParcelState.OPENING) {
                 transition(u, ParcelState.OPENED, null);
