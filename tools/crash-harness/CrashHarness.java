@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  * the last job finish and checks that every leaving block was packed.
  *
  * <pre>
- *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.20.1|26.1.2] [--loader neoforge|forge|fabric|both]
+ *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.20.1|26.1.2|26.4] [--loader neoforge|forge|fabric|both]
  *                                              [--kills N] [--blocks N] [--seed S]
  * </pre>
  *

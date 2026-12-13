@@ -21,9 +21,6 @@ neoForge {
         }
     }
 
-// the vanilla JUnit reporter does not create parent directories
-tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file('build/gametest').mkdirs() } }
-
     runs {
         configureEach {
             ideName = "NeoForge ${it.name.capitalize()} (26.1.2)"
@@ -62,3 +59,6 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file
         }
     }
 }
+
+// the vanilla JUnit reporter does not create parent directories
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file('build/gametest').mkdirs() } }

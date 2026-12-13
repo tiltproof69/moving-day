@@ -1,0 +1,64 @@
+plugins {
+    id 'movingday-loader'
+    id 'net.neoforged.moddev'
+}
+
+sourceSets.testmod {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+}
+
+neoForge {
+    version = neoforge_version
+    addModdingDependenciesTo(sourceSets.testmod)
+
+    mods {
+        movingday {
+            sourceSet sourceSets.main
+        }
+        movingday_testmod {
+            sourceSet sourceSets.testmod
+        }
+    }
+
+    runs {
+        configureEach {
+            ideName = "NeoForge ${it.name.capitalize()} (26.4)"
+        }
+        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            loadedMods = [mods.movingday]
+        }
+        // Dedicated server with the testmod, for manual testing.
+        testmodServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/testmod-server')
+        }
+        // Dedicated server with the testmod for tools/crash-harness (the harness writes server.properties, eula.txt and
+        // config into the game directory, then kills the process tree at random points).
+        crashServer {
+            server()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('build/crash-harness')
+            programArgument('--nogui')
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/gametest')
+            // vanilla GameTestMain option: per-test JUnit XML
+            programArguments.addAll('--report', file('build/gametest/junit.xml').absolutePath)
+        }
+        client {
+            client()
+            sourceSet = sourceSets.testmod
+            gameDirectory = file('runs/client')
+        }
+    }
+}
+
+// the vanilla JUnit reporter does not create parent directories
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file('build/gametest').mkdirs() } }

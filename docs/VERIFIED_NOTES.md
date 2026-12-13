@@ -170,3 +170,36 @@ Sources read: Minecraft 26.1.2 (unobfuscated, decompiled by NeoForm `26.1.2-1`),
 - Ops on 26.1.2 are checked with `permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)` (the `source.permissions()` form SPEC allows). Vanilla's `Commands.hasPermission(LEVEL_GAMEMASTERS)` only differs in the data-generator command dump (`ArgumentUtils` l.98); the client command tree uses the plain predicate (`Commands.isRestricted` l.183).
 - The testmod's dropper chest spills in `BlockEntity.setRemoved` (only when the block really changed) because 26.x has no removal hook that runs with flags 2|16|256.
 - NeoForge's own dependency range is now a build property per version (`neoforge_version_range`, the tested build as the minimum) instead of the template's `[21.1.0,)`; 1.21.1 still has the template value.
+
+## Minecraft 26.4 — Fabric + NeoForge beta (P6)
+
+Versions: Minecraft 26.4 (release 2026-12-08), NeoForm `26.4-1`, NeoForge `26.4.0.25-beta`, Fabric API `0.169.3+26.4`, Fabric Loader 0.20.1, MDG 2.0.150, Loom `net.fabricmc.fabric-loom` 1.19.7. Read in the decompiled `vanilla-26.4-1-sources.jar` and confirmed by compiling both loaders and the testmod.
+
+| Area | 26.1.2 | 26.4 (verified) |
+|---|---|---|
+| Op requirement on command nodes | any `Predicate` (lambda) | **must** be a `PermissionProviderCheck`: `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)` (`Commands` l.438, `CommandPermissionLevels` l.9). `CommandBox.convertNodePermissionCheck` / `canNodeRun` (l.36-57) throw `UnsupportedOperationException("Unsupported predicate ...")` for anything else when the parse and suggestion trees are built, so a lambda compiles and then crashes. |
+| Integer / string arguments | Brigadier `IntegerArgumentType` / `StringArgumentType` | `net.minecraft.commands.arguments.IntegerArgument.integer(min,max)` / `getInteger`, `StringArgument.word()/greedyString()` / `getString` (`SerializableArgument` types). `UuidArgument`, `EntityArgument` unchanged. |
+| Server-side suggestions | `.suggests(...)` | `net.minecraft.commands.suggestions.SuggestionProviders.serverOnly(ServerOnlyCustomSuggestion)` (l.7); Moving Day registers no custom suggestions, so nothing to port. |
+| Command tree access | `getCommands().getDispatcher()` | no public dispatcher; `Commands.parseBox().parse(String, ParseContext.of(source))`, `ParseBox.Result.unpack()` validates. |
+| `ItemContainerContents` copies | `allItemsCopyStream()` | `itemCopies()` (l.130); `nonEmptyItemCopyStream()` unchanged |
+| `BundleContents` copies | `itemCopyStream()` | `itemCopies()` (l.96) |
+| Entity invulnerable flag | `setInvulnerable(boolean)` | `setPermanentlyInvulnerable(boolean)` (`Entity` l.3137, still saved as `Invulnerable`) |
+| `ServerPlayer.drop` | `drop(ItemStack, boolean)` | `drop(ItemStack, boolean, Prediction)`; server-made drops use `Prediction.SERVER_ONLY` |
+| NeoForge block break | `BreakBlockEvent` | unchanged |
+| Testmod only | `SoundType.WOOD`, `Block.codec()`, `Items.WHITE_WOOL` | `.sound(BlockSoundSets.WOOD)` (a `ResourceKey<BlockSoundSet>`), no `codec()` on blocks any more (no `MapCodec codec()` left in `world/level/block`), `Items.WOOL.white()` (`ColorCollection`) |
+| Pack format | resource 84, data 101.1 | resource **104**, data **129** (`version.json`); the jar's `pack.mcmeta` uses `min_format 104`, `max_format 129` |
+
+Everything else in the mod compiled unchanged from 26.1.2 (ValueInput/ValueOutput, SavedDataType, record click events, flag 256, ResourceHandler transfer, Fabric `ContainerStorage`).
+
+### P6 test results
+- Compile: `:common`, `:neoforge`, `:fabric` and both testmod source sets.
+- GameTests: NeoForge 17/17 and Fabric 17/17 required tests passed (16 Moving Day tests plus vanilla `always_pass`; JUnit XML with 0 failures). The smoke test `command_registered` now parses `movingday scan here 4` through the server's `ParseBox` and calls `unpack()`, so it fails if any node has a lambda requirement or a Brigadier argument type.
+- Crash harness (`--mc 26.4 --kills 4 --blocks 960 --seed 2002`): PASS on NeoForge and Fabric. Baseline 411801 items, 166 kinds, hash `44eafc24bb06ade4` (identical to 26.1.2); unchanged after each of the 4 kills; final 960 crates, 0 leaving, 0 unreadable.
+- Dev servers (Moving Day only) on both loaders: `/movingday` and `/movingday pack loaded` over RCON work (the empty-server pause warning appears). A vanilla 26.4 client (`lang:pl_pl`) joined each server, received the command tree without disconnecting, got the leaving-soon card in Polish ~2 s after login and stayed connected.
+- Release jars: `movingday-neoforge-26.4-beta-1.0.0-alpha.1.jar` (NeoForge range `[26.4.0.25-beta,)`, Minecraft `[26.4, 26.5)`, beta note in the description) and `movingday-fabric-26.4-1.0.0-alpha.1.jar` (`"environment": "*"`, `minecraft` `26.4`, `java >=25`); no testmod classes.
+
+### P6 decisions
+- Commands: the 26.4 copy of `MovingDayCommands` uses `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)` on every op node and the vanilla `IntegerArgument`/`StringArgument`. Ops are still checked inside the handlers with `permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)` where a command mixes op and non-op branches.
+- "Beta" for NeoForge 26.4 is a build property (`<loader>_release_type`), not a code difference.
+- The Fabric jar depends on exactly `minecraft 26.4` (as every Fabric build does: `${minecraft_version}`), while the NeoForge range accepts 26.4.x. A 26.4.1 hotfix would need a Fabric rebuild; left as is (listed in the open questions).
+- The dev servers' flat-world settings copied from 26.1.2 log "No key layers in MapLike[{}]" on 26.4 (dev `server.properties` only, not shipped).
