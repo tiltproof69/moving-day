@@ -60,6 +60,8 @@ jobs:
             25
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew
+      - name: Build the jar (targets that skip an upload still need their jar for the GitHub release)
+        run: ./gradlew :${{ matrix.loader }}:assemble --console=plain
       - name: Show what will be published
         run: ./gradlew :${{ matrix.loader }}:publishInfo --console=plain
       - name: CurseForge (dry run unless PUBLISH_ENABLED)
