@@ -50,7 +50,8 @@ publishMods {
     dryRun = publishForReal.map { !it }
     file = releaseJar
     version = modVersion
-    displayName = "${mod_name} ${modVersion} (${loaderName} ${minecraft_version})"
+    // Same pattern as the Hammers files: <mod>-<version>-<minecraft>-<loader>.jar
+    displayName = "${mod_id}-${modVersion}-${minecraft_version}-${project.name}.jar"
     changelog = changelogText
     type = effective == 'alpha' ? ALPHA : effective == 'beta' ? BETA : STABLE
     modLoaders.add(project.name)

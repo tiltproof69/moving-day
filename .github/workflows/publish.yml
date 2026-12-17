@@ -4,6 +4,7 @@
 # PUBLISH_ENABLED is set to 'true' (Settings > Secrets and variables > Actions > Variables). The upload also needs
 # these repository secrets (placeholders until the projects exist):
 #   CURSEFORGE_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_TOKEN, MODRINTH_PROJECT_ID
+# Optional variable PUBLISH_ONLY (e.g. "curseforge" or "modrinth,github") limits which sites get the files; empty means all.
 # Optional variable SKIP_UPLOAD (e.g. "1.20.1-forge") leaves those targets out of the CurseForge and Modrinth uploads.
 # GitHub uses the workflow's own GITHUB_TOKEN. Each publish step also needs a "## [<version>]" section in
 # CHANGELOG.md for the mod version being released.
@@ -63,13 +64,13 @@ jobs:
         run: ./gradlew :${{ matrix.loader }}:publishInfo --console=plain
       - name: CurseForge (dry run unless PUBLISH_ENABLED)
         # Targets listed in the repository variable SKIP_UPLOAD (for example "1.20.1-forge") were uploaded by hand.
-        if: ${{ !contains(vars.SKIP_UPLOAD, format('{0}-{1}', matrix.mc, matrix.loader)) }}
+        if: ${{ (vars.PUBLISH_ONLY == '' || contains(vars.PUBLISH_ONLY, 'curseforge')) && !contains(vars.SKIP_UPLOAD, format('{0}-{1}', matrix.mc, matrix.loader)) }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT_ID: ${{ secrets.CURSEFORGE_PROJECT_ID }}
         run: ./gradlew :${{ matrix.loader }}:publishCurseforge $PUBLISH_FLAG --console=plain
       - name: Modrinth (dry run unless PUBLISH_ENABLED; runs even if CurseForge failed)
-        if: ${{ !cancelled() && !contains(vars.SKIP_UPLOAD, format('{0}-{1}', matrix.mc, matrix.loader)) }}
+        if: ${{ !cancelled() && (vars.PUBLISH_ONLY == '' || contains(vars.PUBLISH_ONLY, 'modrinth')) && !contains(vars.SKIP_UPLOAD, format('{0}-{1}', matrix.mc, matrix.loader)) }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
@@ -87,6 +88,7 @@ jobs:
   github-release:
     name: GitHub release
     needs: jar
+    if: ${{ vars.PUBLISH_ONLY == '' || contains(vars.PUBLISH_ONLY, 'github') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
