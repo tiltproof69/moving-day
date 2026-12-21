@@ -167,8 +167,11 @@ public final class BlockPacker {
         // Steps 2–4 — extract, conservation + locality, commit.
         List<ItemStack> e = List.of();
         List<ItemStack> r = s;
+        CompoundTag original = b0;
+        int neededUnsealed = needed;
+        Map<BlockPos, CompoundTag> neighbours = Map.of();
         if (sealReason == null) {
-            Map<BlockPos, CompoundTag> neighbours = neighbourData(level, pos, reg);
+            neighbours = neighbourData(level, pos, reg);
             try (BlockInventory.Session session = inv.open()) {
                 e = session.extractAll();
                 r = session.contents();
@@ -196,6 +199,52 @@ public final class BlockPacker {
                     needed = Crates.count(List.of(Math.min(Nbt.size(b0) + PARCEL_OVERHEAD, EXTERNAL_PARCEL_BYTES * 64)));
                 } else {
                     session.commit();
+                }
+            }
+        }
+        if ("remote_storage".equals(sealReason)) {
+            // Some mods (Sophisticated Storage on 26.x) only write their saved data when the transaction commits, so
+            // the check above cannot see the change. Commit one single item and look again.
+            BlockInventory.Probe probe = inv.probe();
+            if (probe != null) {
+                boolean savesLate = false;
+                ItemStack stray;
+                try {
+                    savesLate = locality(level, pos, be, original, neighbours, reg) == null;
+                } finally {
+                    stray = probe.putBack();
+                }
+                List<ItemStack> strays = stray.isEmpty() ? List.of() : List.of(stray);
+                if (savesLate) {
+                    try (BlockInventory.Session session = inv.open()) {
+                        List<ItemStack> out = new ArrayList<>(session.extractAll());
+                        out.addAll(strays);
+                        List<ItemStack> rest = session.contents();
+                        Conservation.Result cons = Conservation.check(mS, Stacks.multiset(out, reg), Stacks.multiset(rest, reg));
+                        if (!cons.ok()) {
+                            session.rollback();
+                            b.conservationOk = false;
+                            MovingDay.LOG.warn("Moving Day: conservation failed at {} ({}): missing {} extra {}", pos, blockId,
+                                    cons.missing(), cons.extra());
+                            return strays.isEmpty() ? leftAndRecord(b, level, pos, state, "conservation")
+                                    : partial(b, level, pos, state, positions, strays, "conservation");
+                        }
+                        session.commit();
+                        e = out;
+                        r = rest;
+                    } catch (RuntimeException ex) {
+                        if (strays.isEmpty()) {
+                            throw ex;
+                        }
+                        MovingDay.LOG.error("Moving Day: unexpected error while emptying {} at {}", blockId, pos, ex);
+                        b.conservationOk = false;
+                        return partial(b, level, pos, state, positions, strays, "error");
+                    }
+                    sealReason = null;
+                    b0 = original;
+                    needed = neededUnsealed;
+                } else if (!strays.isEmpty()) {
+                    return partial(b, level, pos, state, positions, strays, sealReason);
                 }
             }
         }

@@ -46,6 +46,29 @@ final class StorageInventory implements BlockInventory {
     }
 
     @Override
+    public Probe probe() {
+        for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {
+            ItemVariant v = view.getResource();
+            try (Transaction tx = Transaction.openOuter()) {
+                if (storage.extract(v, 1, tx) != 1) {
+                    continue;
+                }
+                tx.commit();
+            }
+            return () -> {
+                try (Transaction tx = Transaction.openOuter()) {
+                    if (storage.insert(v, 1, tx) == 1) {
+                        tx.commit();
+                        return ItemStack.EMPTY;
+                    }
+                }
+                return v.toStack(1);
+            };
+        }
+        return null;
+    }
+
+    @Override
     public Session open() {
         Transaction tx = Transaction.openOuter();
         return new Session() {

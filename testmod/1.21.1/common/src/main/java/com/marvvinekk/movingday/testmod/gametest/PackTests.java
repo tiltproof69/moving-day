@@ -210,6 +210,24 @@ public final class PackTests {
         h.succeed();
     }
 
+    /** A block that only updates its saved data on commit is still emptied, not mistaken for remote storage. */
+    public static void savesLateIsEmptied(GameTestHelper h) {
+        h.setBlock(SOURCE, TestmodContent.machine);
+        MachineBlockEntity m = h.getBlockEntity(SOURCE);
+        m.savesLate = true;
+        m.inv.setItem(0, new ItemStack(Items.IRON_ORE, 10));
+        m.inv.setItem(1, new ItemStack(Items.IRON_INGOT, 5));
+
+        BlockPacker.Result r = pack(h, SOURCE);
+        h.assertTrue(r.outcome() == BlockPacker.Outcome.PACKED, "outcome " + r);
+        List<ItemStack> inCrates = crateItems(crates(h));
+        Multiset loose = Stacks.multiset(withoutParcels(inCrates), reg(h));
+        Multiset expected = Stacks.multiset(List.of(new ItemStack(Items.IRON_ORE, 10), new ItemStack(Items.IRON_INGOT, 5)), reg(h));
+        h.assertTrue(loose.equals(expected), "loose items " + loose);
+        noItemEntities(h);
+        h.succeed();
+    }
+
     /** A block that spills on removal is put back exactly; nothing is duplicated. */
     public static void dropsOnRemovalRollsBack(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.dropperChest);

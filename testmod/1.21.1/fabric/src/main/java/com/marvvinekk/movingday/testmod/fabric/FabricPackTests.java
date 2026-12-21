@@ -20,6 +20,11 @@ public final class FabricPackTests implements FabricGameTest {
     }
 
     @GameTest(template = "movingday_testmod:empty")
+    public void savesLateIsEmptied(GameTestHelper helper) {
+        Throwing.run(helper, PackTests::savesLateIsEmptied);
+    }
+
+    @GameTest(template = "movingday_testmod:empty")
     public void dropsOnRemovalRollsBack(GameTestHelper helper) {
         Throwing.run(helper, PackTests::dropsOnRemovalRollsBack);
     }

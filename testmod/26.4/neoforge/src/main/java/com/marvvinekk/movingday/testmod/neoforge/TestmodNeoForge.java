@@ -65,6 +65,8 @@ public final class TestmodNeoForge {
     }
 
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
+        MachineBlockEntity.transactionOpen = () -> net.neoforged.neoforge.transfer.transaction.Transaction.getLifecycle()
+                != net.neoforged.neoforge.transfer.transaction.Transaction.Lifecycle.NONE;
         // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
         event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.machineType,
                 (be, side) -> side == null ? readOnly(machine(be)) : machine(be));

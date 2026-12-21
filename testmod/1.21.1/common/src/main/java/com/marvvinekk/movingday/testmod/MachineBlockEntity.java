@@ -1,5 +1,6 @@
 package com.marvvinekk.movingday.testmod;
 
+import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -25,6 +26,13 @@ public class MachineBlockEntity extends BlockEntity {
         }
     };
 
+    /** Set by the loaders whose item interface uses transactions. */
+    public static BooleanSupplier transactionOpen = () -> false;
+
+    /** Like Sophisticated Storage on 26.x: the saved data keeps the old items until the transaction is committed. */
+    public boolean savesLate;
+    private NonNullList<ItemStack> lastSaved = NonNullList.withSize(3, ItemStack.EMPTY);
+
     public MachineBlockEntity(BlockPos pos, BlockState state) {
         super(TestmodContent.machineType, pos, state);
     }
@@ -44,8 +52,12 @@ public class MachineBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
         for (int i = 0; i < 3; i++) {
-            items.set(i, inv.getItem(i));
+            items.set(i, inv.getItem(i).copy());
         }
+        if (savesLate && transactionOpen.getAsBoolean()) {
+            items = lastSaved;
+        }
+        lastSaved = items;
         ContainerHelper.saveAllItems(tag, items, registries);
     }
 }

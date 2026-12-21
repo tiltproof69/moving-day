@@ -20,6 +20,7 @@ public final class TestmodFabric implements ModInitializer {
         TestmodContent.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
         TestmodContent.registerItems((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
         TestmodContent.registerBlockEntityTypes((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type));
+        MachineBlockEntity.transactionOpen = net.fabricmc.fabric.api.transfer.v1.transaction.Transaction::isOpen;
         ItemStorage.SIDED.registerForBlockEntity((be, dir) -> machine(be), TestmodContent.machineType);
         // InventoryStorage.of is cached per container: every part gets the same wrapper
         ItemStorage.SIDED.registerForBlockEntity((be, dir) -> InventoryStorage.of(SharedBlockEntity.SHARED, null),

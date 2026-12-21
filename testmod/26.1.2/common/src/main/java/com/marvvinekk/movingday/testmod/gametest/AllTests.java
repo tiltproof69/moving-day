@@ -15,6 +15,7 @@ public final class AllTests {
     static {
         ALL.put("pack_filled_container", h -> Throwing.run(h, PackTests::packFilledContainer));
         ALL.put("machine_locked_slot", h -> Throwing.run(h, PackTests::machineLockedSlot));
+        ALL.put("saves_late_is_emptied", h -> Throwing.run(h, PackTests::savesLateIsEmptied));
         ALL.put("drops_on_removal_rolls_back", h -> Throwing.run(h, PackTests::dropsOnRemovalRollsBack));
         ALL.put("shared_handler_sealed", h -> Throwing.run(h, PackTests::sharedHandlerSealed));
         ALL.put("nested_shulker", h -> Throwing.run(h, PackTests::nestedShulker));

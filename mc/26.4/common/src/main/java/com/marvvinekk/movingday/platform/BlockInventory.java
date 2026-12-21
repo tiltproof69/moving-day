@@ -18,6 +18,20 @@ public interface BlockInventory {
     /** Starts an extraction. Exactly one session is open at a time. */
     Session open();
 
+    /**
+     * Takes one item out for good (committed), to see where the block saves its items: some mods only write their
+     * saved data when a transaction is committed. The caller must put it back with {@link Probe#putBack()}.
+     * Returns null when nothing came out or the implementation saves at once (no transactions).
+     */
+    default Probe probe() {
+        return null;
+    }
+
+    interface Probe {
+        /** Puts the item back and returns what did not fit (never discard it); empty if all is well. */
+        ItemStack putBack();
+    }
+
     interface Session extends AutoCloseable {
         /** Extracts everything extractable and returns what came out (counts may exceed a stack). */
         List<ItemStack> extractAll();

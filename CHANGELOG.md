@@ -3,6 +3,17 @@
 All notable changes to Moving Day. Versions follow [Semantic Versioning](https://semver.org/); the publishing
 setup reads the section whose heading matches the version being released.
 
+## [1.0.0]
+
+First full release.
+
+- Fixed: storage that only saves its data after a transfer is finished was mistaken for "stored elsewhere" and its
+  items stayed sealed inside the packed block (nothing was deleted). It is now emptied into crates like everything
+  else. Seen with Sophisticated Storage on 26.1.2 NeoForge; the Fabric builds and 26.4 NeoForge had the same problem.
+- Fabric Loader requirement corrected to what Fabric API itself needs: 0.18.4 on 26.1.2, 0.20.0 on 26.4.
+- Every build is now also tested on a real dedicated server: pack, remove the other mod, start again, count the items.
+- The NeoForge 26.4 file stays marked as beta because NeoForge for 26.4 is itself still in beta.
+
 ## [1.0.0-alpha.1]
 
 First public test build.

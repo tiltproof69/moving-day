@@ -60,6 +60,41 @@ final class ResourceHandlerInventory implements BlockInventory {
     }
 
     @Override
+    public Probe probe() {
+        List<ResourceHandler<ItemResource>> handlers = new ArrayList<>();
+        handlers.add(primary);
+        handlers.addAll(sides);
+        for (ResourceHandler<ItemResource> h : handlers) {
+            for (int i = 0; i < h.size(); i++) {
+                ItemResource r = h.getResource(i);
+                if (r.isEmpty() || h.getAmountAsLong(i) <= 0) {
+                    continue;
+                }
+                try (Transaction tx = Transaction.openRoot()) {
+                    if (h.extract(i, r, 1, tx) != 1) {
+                        continue;
+                    }
+                    tx.commit();
+                }
+                int slot = i;
+                return () -> putBack(h, slot, r);
+            }
+        }
+        return null;
+    }
+
+    /** Same slot first, then anywhere. */
+    private static ItemStack putBack(ResourceHandler<ItemResource> h, int slot, ItemResource r) {
+        try (Transaction tx = Transaction.openRoot()) {
+            if ((slot < h.size() && h.insert(slot, r, 1, tx) == 1) || h.insert(r, 1, tx) == 1) {
+                tx.commit();
+                return ItemStack.EMPTY;
+            }
+        }
+        return r.toStack(1);
+    }
+
+    @Override
     public Session open() {
         Transaction tx = Transaction.openRoot();
         return new Session() {

@@ -26,6 +26,11 @@ public final class NeoForgePackTests {
     }
 
     @GameTest(template = "empty")
+    public static void savesLateIsEmptied(GameTestHelper helper) {
+        Throwing.run(helper, PackTests::savesLateIsEmptied);
+    }
+
+    @GameTest(template = "empty")
     public static void dropsOnRemovalRollsBack(GameTestHelper helper) {
         Throwing.run(helper, PackTests::dropsOnRemovalRollsBack);
     }

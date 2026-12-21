@@ -11,11 +11,11 @@
 Meant for CI (.github/workflows/prod-smoke.yml). It downloads server files and writes eula=true into its work folder,
 so running it means you accept the Minecraft EULA. Exit code 0 when every check passed.
 """
-import argparse, json, os, re, secrets, shutil, socket, struct, subprocess, sys, time, urllib.parse, urllib.request
+import argparse, json, re, secrets, shutil, socket, struct, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 UA = {"User-Agent": "moving-day-ci"}
-# Blocks to try per mod; ids that do not exist in a version are skipped, but each mod needs at least one that works.
+# Blocks to try per mod (mods not listed here: up to four chest-like blocks read from the jar); ids that do not exist in a version are skipped, but each mod needs at least one that works.
 BLOCKS = {
     # no mod at all: marks two vanilla blocks as leaving (for loader versions the storage mods do not support)
     "vanilla": ["minecraft:trapped_chest", "minecraft:dispenser"],
@@ -23,7 +23,6 @@ BLOCKS = {
     "storagedrawers": ["storagedrawers:oak_full_drawers_1", "storagedrawers:oak_full_drawers_2"],
     "sophisticated-storage": ["sophisticatedstorage:chest", "sophisticatedstorage:barrel"],
     "mekanism": ["mekanism:basic_bin", "mekanism:personal_chest"],
-    "travelersbackpack": ["travelersbackpack:standard"],
 }
 ITEMS = ["diamond", "emerald", "iron_ingot", "gold_ingot", "coal", "redstone", "lapis_lazuli", "bone", "string",
          "wheat", "paper", "leather"]
@@ -76,6 +75,11 @@ def add_mod(slug, args, mods, seen, version=None):
     f = next((f for f in v["files"] if f["primary"]), v["files"][0])
     print("mod", slug, v["version_number"], f["filename"])
     fetch(f["url"], mods / f["filename"])
+    if slug not in BLOCKS:
+        with zipfile.ZipFile(mods / f["filename"]) as z:
+            ids = [m.groups() for m in (re.fullmatch(r"assets/([a-z0-9_.-]+)/blockstates/([a-z0-9_/.-]+)\.json", n)
+                                        for n in z.namelist()) if m]
+        BLOCKS[slug] = [f"{ns}:{name}" for ns, name in ids if re.search("chest|barrel|crate|drawer", name)][:4]
     for d in v["dependencies"]:
         if d["dependency_type"] == "required" and d.get("project_id"):
             add_mod(d["project_id"], args, mods, seen)
@@ -172,7 +176,7 @@ class Server:
         text = self.text()
         for bad in ("Mixin apply failed", "NoSuchMethodError", "NoSuchFieldError", "NoClassDefFoundError", "AbstractMethodError"):
             for line in text.splitlines():
-                if bad in line:
+                if bad in line and "io.netty" not in line:  # netty's native probing on NeoForge 26.x, harmless
                     fail(f"start {self.n}: {line[:300]}")
                     break
         for line in text.splitlines():
