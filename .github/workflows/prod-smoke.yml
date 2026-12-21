@@ -1,0 +1,68 @@
+# Installs real dedicated servers (oldest and newest supported loader), adds the release jar and a real storage mod,
+# packs, removes the storage mod and counts the items. See tools/prod-smoke/prod_smoke.py.
+name: prod-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release-test/**']
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.mc }} ${{ matrix.loader }} ${{ matrix.lv }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '1.19.2', loader: forge,    java: 17, lv: '43.5.2',        mods: 'vanilla,storagedrawers,sophisticated-storage,mekanism' }
+          - { mc: '1.20.1', loader: forge,    java: 17, lv: '47.0.0',        mods: 'vanilla' }
+          - { mc: '1.20.1', loader: forge,    java: 17, lv: '47.4.32',       mods: 'vanilla,iron-chests,storagedrawers,sophisticated-storage,mekanism' }
+          - { mc: '1.20.1', loader: fabric,   java: 17, lv: '0.15.0',        fapi: '0.83.0+1.20.1', mods: 'vanilla' }
+          - { mc: '1.20.1', loader: fabric,   java: 17, lv: '0.20.1',        mods: 'vanilla,storagedrawers' }
+          - { mc: '1.21.1', loader: neoforge, java: 21, lv: '21.1.1',        mods: 'vanilla' }
+          - { mc: '1.21.1', loader: neoforge, java: 21, lv: '21.1.268',      mods: 'vanilla,iron-chests,storagedrawers,sophisticated-storage,mekanism' }
+          - { mc: '1.21.1', loader: fabric,   java: 21, lv: '0.16.0',        fapi: '0.102.0+1.21.1', mods: 'vanilla' }
+          - { mc: '1.21.1', loader: fabric,   java: 21, lv: '0.20.1',        mods: 'vanilla,storagedrawers' }
+          - { mc: '26.1.2', loader: neoforge, java: 25, lv: '26.1.2.130',    mods: 'vanilla,iron-chests,storagedrawers,sophisticated-storage' }
+          - { mc: '26.1.2', loader: fabric,   java: 25, lv: '0.18.0',        fapi: '0.145.4+26.1.2', mods: 'vanilla' }
+          - { mc: '26.1.2', loader: fabric,   java: 25, lv: '0.20.1',        mods: 'vanilla,storagedrawers' }
+          - { mc: '26.4',   loader: neoforge, java: 25, lv: '26.4.0.25-beta', mods: 'vanilla,travelersbackpack' }
+          - { mc: '26.4',   loader: neoforge, java: 25, lv: '26.4.1.5-beta', mods: 'vanilla' }
+          - { mc: '26.4',   loader: fabric,   java: 25, lv: '0.18.0',        fapi: '0.169.2+26.4', mods: 'vanilla' }
+          - { mc: '26.4',   loader: fabric,   java: 25, lv: '0.20.1',        mods: 'vanilla,travelersbackpack' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build release jar
+        working-directory: mc/${{ matrix.mc }}
+        run: chmod +x gradlew && ./gradlew :${{ matrix.loader }}:assemble --console=plain
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Real server
+        run: |
+          jar=$(ls mc/${{ matrix.mc }}/${{ matrix.loader }}/build/libs/movingday-*.jar | grep -v sources)
+          python3 tools/prod-smoke/prod_smoke.py --mc '${{ matrix.mc }}' --loader '${{ matrix.loader }}' \
+            --loader-version '${{ matrix.lv }}' --jar "$jar" --mods '${{ matrix.mods }}' --fabric-api '${{ matrix.fapi }}'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-${{ matrix.mc }}-${{ matrix.loader }}-${{ matrix.lv }}
+          path: |
+            prod-smoke-work/console-*.log
+            prod-smoke-work/logs/
+            prod-smoke-work/crash-reports/
+          if-no-files-found: ignore
