@@ -8,9 +8,9 @@
 
   singleplayer_smoke.py --mc 1.21.1 --build 1.21.1 --loader neoforge --loader-version 21.1.268 --jar path/to/movingday.jar
 
-Needs a display (CI: xvfb), openbox and xdotool. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
+Needs a display (CI: xvfb), openbox, wmctrl and xdotool. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
 """
-import argparse, gzip, json, os, shutil, subprocess, sys, time
+import argparse, gzip, json, os, shutil, struct, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import prod_smoke as ps
@@ -20,7 +20,12 @@ CHESTS = [(2, "minecraft:trapped_chest", "diamond", 48), (6, "minecraft:dispense
 PLAN = {"formatVersion": 1, "pack": {"name": "Smoke", "version": "1.0"}, "leaving": [
     {"match": "block:" + b, "removedIn": "2.0", "blocks": "pack", "items": "parcel"}
     for b in sorted({c[1] for c in CHESTS})] + [{"match": "item:minecraft:nether_star", "removedIn": "2.0", "items": "parcel"}]}
+# --mods: blocks whose contents can only travel inside the parcel. Opened in game, the item must still hold them.
+MODDED = [(18, "mekanism:basic_fluid_tank", '{fluid_tanks:[{tank:0b,stored:{id:"minecraft:lava",amount:4321}}]}', b"amount", 4321, ">i"),
+          (22, "mekanism:basic_energy_cube", "{energy_containers:[{container:0b,stored:123457L}]}", b"stored", 123457, ">q"),
+          (26, "create:fluid_tank", '{TankContent:{Fluid:{id:"minecraft:water",amount:3210}}}', b"amount", 3210, ">i")]
 LOAD = ["scoreboard objectives add smoke dummy", "scoreboard players set t smoke 0"]
+CHESTS_DONE = [c[0] for c in CHESTS]
 STEPS = {
     60: ["give @a minecraft:nether_star 3", "execute as @a at @s run movingday"],
     100: ["execute as @a at @s run movingday scan me", "execute as @a at @s run movingday scan here 16"],
@@ -29,7 +34,7 @@ STEPS = {
     260: ["movingday pack loaded confirm i-have-a-backup", "say SMOKE pack started"],
     # 1000: only reached once every block is a barrel (see tick)
     1000: ["item replace entity @a weapon.offhand from block 2 100 8 container.1",
-           "item replace entity @a hotbar.0 from block 6 100 8 container.1"],
+           "item replace entity @a hotbar.1 from block 6 100 8 container.1"],
     1020: ["execute as @a at @s run movingday unpack me"],
     1040: ["execute as @a at @s run movingday report", "save-all"],
     1060: ["say SMOKE DONE"],
@@ -46,7 +51,7 @@ def datapack(world):
         tick = ["execute if entity @a if score t smoke matches ..299 run scoreboard players add t smoke 1",
                 "execute if score t smoke matches 1000.. run scoreboard players add t smoke 1"]
         tick.append("execute if score t smoke matches 300 " + " ".join(
-            f"if block {x} 100 8 minecraft:barrel" for x, *_ in CHESTS) + " run scoreboard players set t smoke 999")
+            f"if block {x} 100 8 minecraft:barrel" for x in CHESTS_DONE) + " run scoreboard players set t smoke 999")
         tick.append("execute if score t smoke matches 999 run scoreboard players set t smoke 1000")
         for n, commands in STEPS.items():
             (d / f"s{n}.mcfunction").write_text("\n".join(c for c in commands if c != "save-all") + "\n")
@@ -67,13 +72,21 @@ def main():
     p.add_argument("--fabric-api")
     p.add_argument("--work", default="prod-smoke-work")
     p.add_argument("--gradle-java", default=os.environ.get("GRADLE_JAVA_HOME", ""))
+    p.add_argument("--mods", default="", help="NeoForge 1.21.1 only: mekanism,create")
     args = p.parse_args()
+    modded = MODDED if args.mods else []
+    if modded:
+        PLAN["leaving"] += [{"match": "mod:" + m, "removedIn": "2.0", "blocks": "pack", "items": "parcel"} for m in args.mods.split(",")]
+        STEPS[1000] += [f"item replace entity @a hotbar.{4 + i} from block {b[0]} 100 8 container.1" for i, b in enumerate(modded)]
+        CHESTS_DONE.extend(b[0] for b in modded)
     work = Path(args.work).absolute()
     mods = work / "mods"
     mods.mkdir(parents=True)
     shutil.copy(args.jar, mods)
     if args.loader == "fabric":
         ps.add_mod("fabric-api", args, mods, set(), args.fabric_api)
+    for m in filter(None, args.mods.split(",")):
+        ps.add_mod(m, args, mods, set())
     (work / "config" / "movingday").mkdir(parents=True)
     (work / "config" / "movingday" / "plan.json").write_text(json.dumps(PLAN))
     s = ps.Server(args, work)
@@ -90,6 +103,9 @@ def main():
                 break
         else:
             ps.fail(f"could not fill {block} at {x}")
+    for x, block, data, *_ in modded:
+        s.rcon(f"setblock {x} 100 8 {block}")
+        s.rcon(f"data merge block {x} 100 8 {data}")
     s.stop()
 
     world = work / "world"
@@ -102,6 +118,8 @@ def main():
     (game / "saves").mkdir(parents=True)
     shutil.copytree(world, game / "saves" / "smoke")
     shutil.copytree(work / "config" / "movingday", game / "config" / "movingday")
+    if modded:
+        shutil.copytree(mods, game / "mods", ignore=shutil.ignore_patterns("movingday-*"))
     (game / "options.txt").write_text("\n".join(["pauseOnLostFocus:false", "onboardAccessibility:false", "tutorialStep:none",
         "narrator:0", "renderDistance:3", "simulationDistance:5", "maxFps:20", "skipMultiplayerWarning:true",
         "joinedFirstServer:true", "graphicsMode:0", "soundCategory_master:0.0"]) + "\n")
@@ -127,7 +145,7 @@ def main():
     ids = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True, text=True).stdout.split()
     print("closing windows", ids)
     for i in ids:
-        subprocess.run(["xdotool", "windowquit", i], check=False)
+        subprocess.run(["wmctrl", "-i", "-c", hex(int(i))], check=False)
     try:
         client.wait(180)
     except subprocess.TimeoutExpired:
@@ -163,6 +181,11 @@ def main():
         for want in (b"minecraft:trapped_chest", b"minecraft:dispenser", b"minecraft:nether_star"):
             if want not in raw:
                 ps.fail(f"the player's inventory has no {want.decode()} ({len(raw)} bytes of player data)")
+        for x, block, data, key, value, fmt in modded:
+            kept = block.encode() in raw and (key + struct.pack(fmt, value) in raw or struct.pack(fmt, value) in raw)
+            print(f"opened parcel: {block} with {value} inside - {'ok' if kept else 'WRONG'}")
+            if not kept:
+                ps.fail(f"the opened {block} does not hold {value}")
         if b"movingday:parcel" in raw:
             ps.fail("a parcel in the player's inventory was not opened")
         print("player inventory checked,", len(raw), "bytes")

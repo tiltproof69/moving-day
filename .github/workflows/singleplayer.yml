@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   play:
-    name: ${{ matrix.mc }} ${{ matrix.loader }}
+    name: ${{ matrix.mc }} ${{ matrix.loader }}${{ matrix.mods && ' with mods' || '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -23,6 +23,7 @@ jobs:
           - { mc: '1.20.1', loader: forge, java: 17, lv: '47.4.32', df: '15' }
           - { mc: '1.20.1', loader: fabric, java: 17, lv: '0.20.1', df: '15' }
           - { mc: '1.21.1', loader: neoforge, java: 21, lv: '21.1.268', df: '48' }
+          - { mc: '1.21.1', loader: neoforge, java: 21, lv: '21.1.268', df: '48', mods: 'mekanism,create' }
           - { mc: '1.21.1', loader: fabric, java: 21, lv: '0.20.1', df: '48' }
           - { mc: '26.1.2', loader: neoforge, java: 25, lv: '26.1.2.130', df: '101' }
           - { mc: '26.1.2', loader: fabric, java: 25, lv: '0.20.1', df: '101' }
@@ -41,7 +42,7 @@ jobs:
             25
       - run: echo "GRADLE_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v6
-      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb openbox wmctrl xdotool imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1
       - name: Build release jar
         working-directory: mc/${{ matrix.mc }}
         run: |
@@ -56,11 +57,11 @@ jobs:
         run: |
           jar=$(ls mc/${{ matrix.mc }}/${{ matrix.loader }}/build/libs/movingday-*.jar | grep -v sources)
           xvfb-run -a -s "-screen 0 1280x720x24" python3 tools/prod-smoke/singleplayer_smoke.py --mc '${{ matrix.mc }}' \
-            --build '${{ matrix.mc }}' --loader '${{ matrix.loader }}' --loader-version '${{ matrix.lv }}' --jar "$jar" --data-format '${{ matrix.df }}'
+            --build '${{ matrix.mc }}' --loader '${{ matrix.loader }}' --loader-version '${{ matrix.lv }}' --jar "$jar" --data-format '${{ matrix.df }}' --mods '${{ matrix.mods }}'
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: singleplayer-${{ matrix.mc }}-${{ matrix.loader }}
+          name: singleplayer-${{ matrix.mc }}-${{ matrix.loader }}${{ matrix.mods && '-mods' || '' }}
           path: |
             prod-smoke-work/console-*.log
             prod-smoke-work/client.png

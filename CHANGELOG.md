@@ -3,6 +3,18 @@
 All notable changes to Moving Day. Versions follow [Semantic Versioning](https://semver.org/); the publishing
 setup reads the section whose heading matches the version being released.
 
+## [1.1.0]
+
+- New: Minecraft 26.3, for NeoForge and Fabric.
+- New: the Fabric 26.4 file also runs on 26.4.1 (it refused to start there before).
+- Tested with many more mods on every version they exist for: Create, Traveler's Backpack, Mekanism, Iron Chests, Storage
+  Drawers, Sophisticated Storage, Functional Storage, Applied Energistics 2 (chests), Nether Chested, Echo Chest and
+  Reinforced Chests. The full table is in `docs/COMPATIBILITY.md`.
+- Tested with blocks full of liquid or energy and with loaded machines: what can't go into a barrel stays inside the packed
+  block and comes back with the mod.
+- Tested in real singleplayer games on every version.
+- The NeoForge 26.4 file stays marked as beta because NeoForge for 26.4 is itself still in beta.
+
 ## [1.0.0]
 
 First full release.
