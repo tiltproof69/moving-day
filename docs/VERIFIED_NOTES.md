@@ -329,3 +329,5 @@ Confirmed by compiling both loaders and the testmod.
 - Real servers with the release jars and real mods: `prod-smoke` workflow, results in docs/COMPATIBILITY.md.
 - Real singleplayer games: `singleplayer` workflow. NeoForge's splash window (`earlyWindowControl`) fails on the
   virtual screen with "Couldn't find matching GLX visual", so the test turns it off.
+  Minecraft 26.4 also skips software Vulkan devices unless `renderpearl.vulkan.allowcpudevice` is set
+  (`VulkanBackend` l.262), so the test sets it.

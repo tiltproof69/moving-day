@@ -126,6 +126,7 @@ def main():
     if args.loader == "neoforge":   # the loader's splash window needs a real graphics driver, the game itself does not
         (game / "config" / "fml.toml").write_text("earlyWindowControl = false\n")
     env = dict(os.environ, MOVINGDAY_OPEN_WORLD="smoke")
+    env["JAVA_TOOL_OPTIONS"] = "-Drenderpearl.vulkan.allowcpudevice=true"   # Minecraft 26.4 skips software graphics without it
     if args.loader == "fabric":
         env.pop("CI", None)   # with CI set, Fabric Loom starts the game on a virtual screen of its own
     if args.gradle_java:
