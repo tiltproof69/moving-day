@@ -5,9 +5,9 @@ No. It runs on the server and registers no items, blocks, menus or network chann
 without the mod) can join. For singleplayer, install it like any other mod: the integrated server runs it.
 
 ### Does it work on Forge, NeoForge and Fabric?
-Yes: 1.19.2 Forge, 1.20.1 Forge and Fabric, 1.21.1 NeoForge and Fabric, 26.1.2 NeoForge and Fabric, 26.4 Fabric
-and NeoForge (beta, because NeoForge 26.4 is itself beta). Fabric builds need Fabric API. There are no other
-dependencies.
+Yes: 1.19.2 Forge, 1.20.1 Forge and Fabric, 1.21.1 NeoForge and Fabric, 26.1.2 NeoForge and Fabric, 26.3 NeoForge and
+Fabric, 26.4 and 26.4.1 Fabric and NeoForge (beta, because NeoForge 26.4 is itself beta). Fabric builds need Fabric API.
+There are no other dependencies.
 
 ### The mod is already gone from my world. Can Moving Day help?
 No. Moving Day only works while the leaving mod is still installed, because it uses that mod's own inventories to

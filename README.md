@@ -36,7 +36,8 @@ integrated server runs it).
 
 | Minecraft | Loaders | Java |
 |---|---|---|
-| 26.4 | Fabric, NeoForge (beta, because NeoForge 26.4 itself is beta) | 25 |
+| 26.4, 26.4.1 | Fabric, NeoForge (beta, because NeoForge 26.4 itself is beta) | 25 |
+| 26.3 | NeoForge, Fabric | 25 |
 | 26.1.2 | NeoForge, Fabric | 25 |
 | 1.21.1 | NeoForge, Fabric | 21 |
 | 1.20.1 | Forge, Fabric | 17 |

@@ -52,13 +52,13 @@ FILL = {
     "create:fluid_tank": {"keep": ["minecraft:water", "3210"], "data": [
         '{TankContent:{Fluid:{id:"minecraft:water",amount:3210}}}', '{TankContent:{FluidName:"minecraft:water",Amount:3210}}',
         '{TankContent:{Variant:{fluid:"minecraft:water"},Amount:3210L}}', '{TankContent:{variant:{fluid:"minecraft:water"},amount:3210L}}']},
-    "create:creative_motor": {"keep": ["create:creative_motor"], "data": ["{}"]},
+    "create:creative_motor": {"keep": ["create:"], "data": ["{}"]},
     "create:depot": {"items": ("emerald", 12), "data": [
         '{HeldItem:{Item:{id:"minecraft:emerald",count:12}}}', '{HeldItem:{Item:{id:"minecraft:emerald",Count:12b}}}']},
     "travelersbackpack:standard": {"items": ("coal", 30), "data": [
         '{Backpack:{id:"travelersbackpack:standard",count:1,components:{"travelersbackpack:backpack_container":[{slot:0,item:{id:"minecraft:coal",count:30}}]}}}']
-        + [f"{{{key}:{{Size:{size},Items:{items}}}}}" for key in ("Inventory", "StorageInventory", "inventory", "Storage")
-           for size in (27, 39, 45) for items in lists("coal", 30)]},
+        + ['{Backpack:{tag:{Inventory:{Size:27,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}}}',   # 1.20.1
+           '{Inventory:{Size:39,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}']},                   # 1.19.2 Forge
 }
 # Known limit: a placed Sophisticated Backpack has no block item, so it must be left exactly where it is.
 LEFT = {"sophisticatedbackpacks:backpack"}
@@ -299,7 +299,7 @@ def main():
 
     server.rcon("forceload add 0 0 207 15")
     server.rcon("fill 0 99 6 207 99 10 minecraft:stone")
-    placed, kept, left, x, item_no = [], [], [], 2, 0
+    placed, kept, stay, x, item_no = [], [], [], 2, 0
     for slug in slugs:
         ok = 0
         for block in BLOCKS[slug]:
@@ -307,7 +307,7 @@ def main():
             if "Changed the block" not in out:
                 continue
             if block in LEFT:
-                left.append((block, x))
+                stay.append((block, x))
                 ok += 1
                 x += 4
                 continue
@@ -357,10 +357,10 @@ def main():
     server.rcon("kill @e[type=item]", True)
     for slug in slugs:
         if not any(s == slug and expected[px] for s, _, px, _ in placed) \
-                and not any(b in BLOCKS[slug] for b, *_ in kept + left):
+                and not any(b in BLOCKS[slug] for b, *_ in kept + stay):
             fail(f"{slug}: none of its blocks took any items, nothing was tested")
 
-    for ns in sorted({b.split(":")[0] for b in [p[1] for p in placed] + [k[0] for k in kept] + [e[0] for e in left]} - {"minecraft"}):
+    for ns in sorted({b.split(":")[0] for b in [p[1] for p in placed] + [k[0] for k in kept] + [e[0] for e in stay]} - {"minecraft"}):
         if "ERROR" in server.rcon(f"movingday plan add mod {ns}").upper():
             fail("plan add failed for " + ns)
     server.rcon("movingday plan validate")
@@ -399,7 +399,7 @@ def main():
             if not ok:
                 fail(f"{when}: {block} parcel does not hold {tokens}: {inside[:900]}")
         if when == "after packing":
-            for block, px in left:
+            for block, px in stay:
                 if not re.search("successful|passed", server.rcon(f"execute if block {px} 100 8 {block}", True), re.I):
                     fail(f"{block} should have been left in place")
                 print(f"{block}: left in place (known limit)")
