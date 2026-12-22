@@ -44,8 +44,8 @@ integrated server runs it).
 
 Files are named `movingday-<loader>-<minecraft>-<version>.jar`. The Fabric builds need Fabric API.
 
-**Tested with real mods** on 1.21.1 NeoForge: Iron Chests, Sophisticated Storage, Storage Drawers, Create, Mekanism
-and Traveler's Backpack, every item accounted for. Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+**Tested with real mods** on every version, including Iron Chests, Sophisticated Storage, Storage Drawers, Mekanism and
+Create: every item accounted for, also after the mod was removed. Details: [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Quick start
 

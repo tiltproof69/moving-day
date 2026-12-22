@@ -337,7 +337,19 @@ public final class CrashHarness {
         fail("final job did not finish in time");
     }
 
+    /** Counts once every force-loaded chunk is there; right after a start some may still be loading. */
     private Count count() throws Exception {
+        long deadline = System.currentTimeMillis() + 120_000;
+        Count c = countNow();
+        while (c.unloaded() > 0 && System.currentTimeMillis() < deadline) {
+            log("waiting for " + c.unloaded() + " chunks to load before counting");
+            Thread.sleep(1000);
+            c = countNow();
+        }
+        return c;
+    }
+
+    private Count countNow() throws Exception {
         String r = rcon("mdtest count");
         Matcher m = COUNT.matcher(r);
         if (!m.find()) {

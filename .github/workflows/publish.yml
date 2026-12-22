@@ -34,6 +34,7 @@ jobs:
     strategy:
       # One target refusing a file (for example a game version CurseForge does not list yet) must not stop the others.
       fail-fast: false
+      max-parallel: 5
       matrix:
         include:
           - { mc: '1.19.2', loader: forge }
@@ -61,7 +62,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew
       - name: Build the jar (targets that skip an upload still need their jar for the GitHub release)
-        run: ./gradlew :${{ matrix.loader }}:assemble --console=plain
+        # Maven Central sometimes answers 429 when all targets start at once, so try again after a pause.
+        run: |
+          for i in 1 2 3; do ./gradlew :${{ matrix.loader }}:assemble --console=plain && exit 0; sleep $((i * 30)); done
+          exit 1
       - name: Show what will be published
         run: ./gradlew :${{ matrix.loader }}:publishInfo --console=plain
       - name: CurseForge (dry run unless PUBLISH_ENABLED)

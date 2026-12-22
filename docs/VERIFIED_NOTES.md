@@ -297,3 +297,17 @@ Results: `publishMods` dry run and `publishInfo` on all nine version × loader p
 - Forge 1.19.2: same API and testmod change. Without the fix `machineLockedSlot` failed ("loose items {}"); with it all 16 GameTests passed.
 - NeoForge 26.1.2 (26.1.2.130): `level.getCapability(Capabilities.Item.BLOCK, pos, state, be, d)` for the six `Direction`s; side handlers extract in the same root `Transaction` as the primary (`Transaction.close` reverts every `SnapshotJournal` in its `journalsToClose`, l.179 and l.205-228), so rollback stays exact. Testmod side-less handler = read-only `DelegatingResourceHandler`. Without the fix `machineLockedSlot` failed ("loose items {}"); with it NeoForge and Fabric 17/17.
 - NeoForge 26.4 (26.4.0.25-beta): same API and code (`Transaction`, `SnapshotJournal`, `ResourceHandler` unchanged from 26.1.2). Without the fix `machineLockedSlot` failed ("loose items {}"); with it NeoForge and Fabric 17/17.
+
+## Storage that saves on commit (1.0.0)
+
+- Sophisticated Core 26.1 (`InventoryHandler`, read on GitHub): `saveInventory()` runs from `onContentsChanged`, which
+  the transfer API calls at root commit. Inside an open transaction the block entity's saved data is therefore still the
+  old one, and the locality check returned `remote_storage`.
+- Fix: `BlockInventory.probe()` commits one item, the locality check runs again, the item goes back, then the block is
+  emptied in a second session with the same conservation check. Truly remote storage is still sealed
+  (`sharedHandlerSealed`). `savesLateIsEmptied` fails without the fix on 26.4 Fabric and NeoForge ("SEALED,
+  reason=remote_storage").
+- Fabric API minimum loader (from its own dependency error): 0.18.4 for 0.145.4+26.1.2, 0.20.0 for 0.169.2+26.4.
+- Real servers (`prod-smoke` workflow, 16 loader versions): results in docs/COMPATIBILITY.md.
+- Crash harness on the 1.0.0 code (`--kills 6 --blocks 960 --seed 4242`): PASS on all nine builds. The harness now waits
+  for every force-loaded chunk before it counts (one 1.21.1 Fabric run had counted with 24 chunks still loading).

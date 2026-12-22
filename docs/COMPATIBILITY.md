@@ -4,6 +4,32 @@ Moving Day has no code for any particular mod: it uses the loader's standard ite
 what happened when it packed real mods' storage. Each test filled the blocks with known items, ran a real
 `/movingday pack loaded`, and then counted every crate and parcel independently of Moving Day's own report.
 
+## Every build on a real server (1.0.0, 2026-12-22)
+
+The release jar on a normal dedicated server (not a development one). Each mod block got 48 items through a hopper, then:
+mark the mod as leaving, `/movingday pack loaded`, count the items in the vanilla barrels, stop, **remove the mod**, start
+again and count once more. Every count was 48 of 48, before and after the removal.
+
+| Minecraft | Loader | Mods packed and removed |
+|---|---|---|
+| 1.19.2 | Forge 43.5.2 | Storage Drawers, Sophisticated Storage, Mekanism (bin, personal chest) |
+| 1.20.1 | Forge 47.4.32 | Iron Chests, Storage Drawers, Sophisticated Storage, Mekanism (bin, personal chest) |
+| 1.20.1 | Fabric | Storage Drawers |
+| 1.21.1 | NeoForge 21.1.268 | Iron Chests, Storage Drawers, Sophisticated Storage, Mekanism (bin, personal chest) |
+| 1.21.1 | Fabric | Storage Drawers |
+| 26.1.2 | NeoForge 26.1.2.130 | Iron Chests, Storage Drawers, Sophisticated Storage |
+| 26.1.2 | Fabric | Storage Drawers |
+| 26.4 | NeoForge 26.4.0.25-beta and 26.4.1.5-beta | Nether Chested, Echo Chest |
+| 26.4 | Fabric | Nether Chested, Echo Chest |
+
+The oldest loader versions Moving Day accepts were tested the same way with vanilla blocks marked as leaving. The test is
+`tools/prod-smoke/prod_smoke.py`, run by the `prod-smoke` workflow.
+
+**Found and fixed: storage that saves late.** On 26.1.2 NeoForge, Sophisticated Storage only updates its saved data once a
+transfer is finished. Moving Day looked too early, thought the items were stored somewhere else, and left them sealed in
+the block parcel. It now moves one item for real, looks again, and empties the block. This affected the Fabric builds and
+26.x NeoForge.
+
 ## Minecraft 1.21.1, NeoForge 21.1.268 (2026-12-13)
 
 | Mod (version) | Blocks tested | Items in | Items in crates | Result |
@@ -32,4 +58,4 @@ say how many items stayed inside packed blocks, if any.
 
 - The Mekanism machine was tested empty (it accepts no hopper input until its sides are configured).
 - Blocks with fluids or energy were not part of this run; the pre-report lists them as staying in the block parcel.
-- Other Minecraft versions were tested with Moving Day's own test mod (GameTests), not with these mods.
+- Create and Traveler's Backpack were only tested on 1.21.1 NeoForge.
