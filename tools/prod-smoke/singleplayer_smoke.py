@@ -123,8 +123,11 @@ def main():
     (game / "options.txt").write_text("\n".join(["pauseOnLostFocus:false", "onboardAccessibility:false", "tutorialStep:none",
         "narrator:0", "renderDistance:3", "simulationDistance:5", "maxFps:20", "skipMultiplayerWarning:true",
         "joinedFirstServer:true", "graphicsMode:0", "soundCategory_master:0.0"]) + "\n")
+    if args.loader == "neoforge":   # the loader's splash window needs a real graphics driver, the game itself does not
+        (game / "config" / "fml.toml").write_text("earlyWindowControl = false\n")
     env = dict(os.environ, MOVINGDAY_OPEN_WORLD="smoke")
-    env.pop("CI", None)   # with CI set, Fabric Loom starts the game on a virtual screen of its own
+    if args.loader == "fabric":
+        env.pop("CI", None)   # with CI set, Fabric Loom starts the game on a virtual screen of its own
     if args.gradle_java:
         env["JAVA_HOME"] = args.gradle_java
     wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # closes windows like a desktop does
@@ -132,7 +135,8 @@ def main():
     for attempt in range(4):   # downloading the game assets sometimes fails on CI
         client = subprocess.Popen(["./gradlew", f":{args.loader}:runClient", "-PopenWorld=smoke", "--no-daemon", "--console=plain"],
                                   cwd=Path("mc") / args.build, env=env, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
-        while client.poll() is None and "Setting user" not in log.read_text("utf-8", "replace"):
+        start_by = time.time() + 900
+        while client.poll() is None and time.time() < start_by and "Setting user" not in log.read_text("utf-8", "replace"):
             time.sleep(1)
         if client.poll() is None or "ownload" not in log.read_text("utf-8", "replace"):
             break
