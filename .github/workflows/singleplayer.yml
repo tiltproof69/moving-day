@@ -41,7 +41,7 @@ jobs:
             25
       - run: echo "GRADLE_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v6
-      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb openbox xdotool imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1
       - name: Build release jar
         working-directory: mc/${{ matrix.mc }}
         run: |

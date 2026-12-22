@@ -360,6 +360,16 @@ def main():
                 and not any(b in BLOCKS[slug] for b, *_ in kept + stay):
             fail(f"{slug}: none of its blocks took any items, nothing was tested")
 
+    if kept or preset:
+        # /data only changes the saved form; some mods keep a live copy that is read when the block loads
+        server.stop()
+        server.start()
+        time.sleep(3)
+        for block, px, tokens in kept + [(b, px, ["minecraft:" + it]) for _, b, px, it in placed if px in preset]:
+            now = server.rcon(f"data get block {px} 100 8", True)
+            if not all(tok in now for tok in tokens):
+                fail(f"{block}: lost its test contents in a normal restart: {now[:900]}")
+
     for ns in sorted({b.split(":")[0] for b in [p[1] for p in placed] + [k[0] for k in kept] + [e[0] for e in stay]} - {"minecraft"}):
         if "ERROR" in server.rcon(f"movingday plan add mod {ns}").upper():
             fail("plan add failed for " + ns)

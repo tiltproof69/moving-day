@@ -8,7 +8,7 @@
 
   singleplayer_smoke.py --mc 1.21.1 --build 1.21.1 --loader neoforge --loader-version 21.1.268 --jar path/to/movingday.jar
 
-Needs a display (CI: xvfb) and xdotool. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
+Needs a display (CI: xvfb), openbox and xdotool. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
 """
 import argparse, gzip, json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -108,6 +108,7 @@ def main():
     env = dict(os.environ, MOVINGDAY_OPEN_WORLD="smoke")
     if args.gradle_java:
         env["JAVA_HOME"] = args.gradle_java
+    wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # closes windows like a desktop does
     log = work / "console-client.log"
     client = subprocess.Popen(["./gradlew", f":{args.loader}:runClient", "-PopenWorld=smoke", "--no-daemon", "--console=plain"],
                               cwd=Path("mc") / args.build, env=env, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
@@ -132,6 +133,7 @@ def main():
     except subprocess.TimeoutExpired:
         client.kill()
         ps.fail("the client did not close")
+    wm.terminate()
     text = log.read_text("utf-8", "replace")
     print("\n".join(l for l in text.splitlines() if "SMOKE" in l or "oving Day" in l)[:6000])
     if "Stopping singleplayer server" not in text and "Stopping server" not in text:
