@@ -124,6 +124,7 @@ def main():
         "narrator:0", "renderDistance:3", "simulationDistance:5", "maxFps:20", "skipMultiplayerWarning:true",
         "joinedFirstServer:true", "graphicsMode:0", "soundCategory_master:0.0"]) + "\n")
     env = dict(os.environ, MOVINGDAY_OPEN_WORLD="smoke")
+    env.pop("CI", None)   # with CI set, Fabric Loom starts the game on a virtual screen of its own
     if args.gradle_java:
         env["JAVA_HOME"] = args.gradle_java
     wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # closes windows like a desktop does
