@@ -201,7 +201,7 @@ Everything else in the mod compiled unchanged from 26.1.2 (ValueInput/ValueOutpu
 ### P6 decisions
 - Commands: the 26.4 copy of `MovingDayCommands` uses `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)` on every op node and the vanilla `IntegerArgument`/`StringArgument`. Ops are still checked inside the handlers with `permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)` where a command mixes op and non-op branches.
 - "Beta" for NeoForge 26.4 is a build property (`<loader>_release_type`), not a code difference.
-- The Fabric jar depends on exactly `minecraft 26.4` (as every Fabric build does: `${minecraft_version}`), while the NeoForge range accepts 26.4.x. A 26.4.1 hotfix would need a Fabric rebuild; left as is (listed in the open questions).
+- The Fabric 1.0.0 jar accepted exactly `minecraft 26.4` and refused 26.4.1. Since 1.1.0 it accepts `>=26.4 <26.5`, like the NeoForge range (see "Minecraft 26.3 and 26.4.1").
 - The dev servers' flat-world settings copied from 26.1.2 log "No key layers in MapLike[{}]" on 26.4 (dev `server.properties` only, not shipped).
 
 ## Minecraft 1.19.2: Forge (P7)
@@ -311,3 +311,21 @@ Results: `publishMods` dry run and `publishInfo` on all nine version × loader p
 - Real servers (`prod-smoke` workflow, 16 loader versions): results in docs/COMPATIBILITY.md.
 - Crash harness on the 1.0.0 code (`--kills 6 --blocks 960 --seed 4242`): PASS on all nine builds. The harness now waits
   for every force-loaded chunk before it counts (one 1.21.1 Fabric run had counted with 24 chunks still loading).
+
+## Minecraft 26.3 and 26.4.1 (1.1.0)
+
+Versions: Minecraft 26.3, NeoForm `26.3-2`, NeoForge `26.3.0.119`, Fabric API `0.170.0+26.3`, Fabric Loader 0.20.1.
+Confirmed by compiling both loaders and the testmod.
+
+- `mc/26.3` is the 26.1.2 code with the renames that 26.4 has too: `itemCopies()` (item containers and bundles),
+  `setPermanentlyInvulnerable(boolean)` and `drop(ItemStack, boolean, Prediction)`.
+- The command permission and argument types from 26.4 are not needed on 26.3: the 26.1.2 command code works there.
+- Pack format: data 121; the jar's `pack.mcmeta` uses `min_format [97, 1]`, `max_format 121`.
+- 26.4.1: the 26.4 jars run unchanged. Only the Fabric jar's version range had to be widened.
+- Traveler's Backpack 1.20.1 reads its saved inventory only when the block loads, so a test that fills it with
+  `/data merge` has to restart the server before packing.
+- Crash harness on the 1.1.0 code (`--kills 6 --blocks 960 --seed 4242`): PASS on all 11 builds, 26.3 with the same
+  411801 items and hash `44eafc24bb06ade4`.
+- Real servers with the release jars and real mods: `prod-smoke` workflow, results in docs/COMPATIBILITY.md.
+- Real singleplayer games: `singleplayer` workflow. NeoForge's splash window (`earlyWindowControl`) fails on the
+  virtual screen with "Couldn't find matching GLX visual", so the test turns it off.
