@@ -1,0 +1,69 @@
+# Plays Moving Day in a real singleplayer game on every version. See tools/prod-smoke/singleplayer_smoke.py.
+name: singleplayer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['release-test/**']
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: ${{ matrix.mc }} ${{ matrix.loader }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - { mc: '1.19.2', loader: forge, java: 17, lv: '43.5.2', df: '10' }
+          - { mc: '1.20.1', loader: forge, java: 17, lv: '47.4.32', df: '15' }
+          - { mc: '1.20.1', loader: fabric, java: 17, lv: '0.20.1', df: '15' }
+          - { mc: '1.21.1', loader: neoforge, java: 21, lv: '21.1.268', df: '48' }
+          - { mc: '1.21.1', loader: fabric, java: 21, lv: '0.20.1', df: '48' }
+          - { mc: '26.1.2', loader: neoforge, java: 25, lv: '26.1.2.130', df: '101' }
+          - { mc: '26.1.2', loader: fabric, java: 25, lv: '0.20.1', df: '101' }
+          - { mc: '26.3', loader: neoforge, java: 25, lv: '26.3.0.119', df: '121' }
+          - { mc: '26.3', loader: fabric, java: 25, lv: '0.20.1', df: '121' }
+          - { mc: '26.4', loader: neoforge, java: 25, lv: '26.4.0.25-beta', df: '129' }
+          - { mc: '26.4', loader: fabric, java: 25, lv: '0.20.1', df: '129' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - run: echo "GRADLE_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1
+      - name: Build release jar
+        working-directory: mc/${{ matrix.mc }}
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew :${{ matrix.loader }}:assemble --console=plain && exit 0; sleep $((i * 30)); done
+          exit 1
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Singleplayer game
+        run: |
+          jar=$(ls mc/${{ matrix.mc }}/${{ matrix.loader }}/build/libs/movingday-*.jar | grep -v sources)
+          xvfb-run -a -s "-screen 0 1280x720x24" python3 tools/prod-smoke/singleplayer_smoke.py --mc '${{ matrix.mc }}' \
+            --build '${{ matrix.mc }}' --loader '${{ matrix.loader }}' --loader-version '${{ matrix.lv }}' --jar "$jar" --data-format '${{ matrix.df }}'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: singleplayer-${{ matrix.mc }}-${{ matrix.loader }}
+          path: |
+            prod-smoke-work/console-*.log
+            prod-smoke-work/client.png
+            mc/${{ matrix.mc }}/${{ matrix.loader }}/runs/client/logs/latest.log
+            mc/${{ matrix.mc }}/${{ matrix.loader }}/runs/client/crash-reports/
+          if-no-files-found: ignore

@@ -65,6 +65,9 @@ loom {
             ideConfigGenerated(true)
             source(sourceSets.testmod)
             runDir('runs/client')
+            if (project.hasProperty('openWorld')) {   // tools/prod-smoke/singleplayer_smoke.py
+                programArgs('--quickPlaySingleplayer', project.property('openWorld') as String)
+            }
         }
     }
 }

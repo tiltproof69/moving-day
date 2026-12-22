@@ -58,6 +58,9 @@ legacyForge {
             client()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/client')
+            if (project.hasProperty('openWorld')) {   // tools/prod-smoke/singleplayer_smoke.py
+                programArguments.addAll('--quickPlaySingleplayer', project.property('openWorld') as String)
+            }
         }
     }
 }

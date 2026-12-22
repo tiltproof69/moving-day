@@ -44,6 +44,8 @@ jobs:
           - { mc: '1.21.1', loader: fabric }
           - { mc: '26.1.2', loader: neoforge }
           - { mc: '26.1.2', loader: fabric }
+          - { mc: '26.3',   loader: neoforge }
+          - { mc: '26.3',   loader: fabric }
           - { mc: '26.4',   loader: neoforge }
           - { mc: '26.4',   loader: fabric }
     defaults:

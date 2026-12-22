@@ -47,6 +47,8 @@ jobs:
           - { mc: '1.21.1', loader: fabric,   gametest: runGametest }
           - { mc: '26.1.2', loader: neoforge, gametest: runGameTestServer }
           - { mc: '26.1.2', loader: fabric,   gametest: runGametest }
+          - { mc: '26.3',   loader: neoforge, gametest: runGameTestServer }
+          - { mc: '26.3',   loader: fabric,   gametest: runGametest }
           - { mc: '26.4',   loader: neoforge, gametest: runGameTestServer }
           - { mc: '26.4',   loader: fabric,   gametest: runGametest }
     defaults:

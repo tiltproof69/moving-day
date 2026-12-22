@@ -1,0 +1,7 @@
+plugins {
+    // Non-remapping Loom for unobfuscated Minecraft (26.x, R2 A12). Loom >= 1.19 needs Gradle on JDK 25.
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.neoforged.moddev' version '2.0.150' apply false
+    // Publishing (P8, gradle/publishing.gradle); dry run unless -Pmovingday.publish=true.
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1' apply false
+}

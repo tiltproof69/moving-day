@@ -43,6 +43,9 @@ def changelogText = providers.provider {
     (end < 0 ? rest : rest.take(end)).join('\n').trim()
 }
 
+// Game versions the file is offered for: publish_minecraft_versions (comma separated), else the build's own version.
+def gameVersions = (project.findProperty('publish_minecraft_versions') ?: minecraft_version).toString().split(',').collect { it.trim() }
+
 def publishForReal = providers.gradleProperty('movingday.publish').map { it == 'true' }.orElse(false)
 def env = { String name -> providers.environmentVariable(name) }
 
@@ -60,7 +63,7 @@ publishMods {
         accessToken = env('CURSEFORGE_TOKEN')
         // Placeholder for dry runs; the real id comes from the CURSEFORGE_PROJECT_ID secret.
         projectId = env('CURSEFORGE_PROJECT_ID').orElse('0')
-        minecraftVersions.add(minecraft_version)
+        minecraftVersions.addAll(gameVersions)
         javaVersions.add(JavaVersion.toVersion(java_version))
         // CurseForge environment: Client & Server (the mod runs on dedicated and integrated servers).
         client = true
@@ -74,7 +77,7 @@ publishMods {
     modrinth {
         accessToken = env('MODRINTH_TOKEN')
         projectId = env('MODRINTH_PROJECT_ID').orElse('placeholder')
-        minecraftVersions.add(minecraft_version)
+        minecraftVersions.addAll(gameVersions)
         // Server required, client optional (vanilla clients can join).
         environment = SERVER_ONLY_CLIENT_OPTIONAL
         if (project.name == 'fabric') {

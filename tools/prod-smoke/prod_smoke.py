@@ -22,8 +22,46 @@ BLOCKS = {
     "iron-chests": ["ironchest:iron_chest", "ironchest:gold_chest", "ironchest:diamond_chest"],
     "storagedrawers": ["storagedrawers:oak_full_drawers_1", "storagedrawers:oak_full_drawers_2"],
     "sophisticated-storage": ["sophisticatedstorage:chest", "sophisticatedstorage:barrel"],
-    "mekanism": ["mekanism:basic_bin", "mekanism:personal_chest"],
+    "mekanism": ["mekanism:basic_bin", "mekanism:personal_chest", "mekanism:basic_fluid_tank", "mekanism:basic_energy_cube",
+                 "mekanism:enrichment_chamber"],
+    "create": ["create:item_vault", "create:depot", "create:fluid_tank", "create:creative_motor"],
+    "create-fabric": ["create:item_vault", "create:depot", "create:fluid_tank", "create:creative_motor"],
+    "travelersbackpack": ["travelersbackpack:standard"],
+    "ae2": ["ae2:sky_stone_chest", "ae2:smooth_sky_stone_chest"],
+    "functional-storage": ["functionalstorage:oak_1", "functionalstorage:oak_2"],
+    "sophisticated-backpacks": ["sophisticatedbackpacks:backpack"],
 }
+BLOCKS["vanilla"] += ["minecraft:furnace"]
+
+
+def lists(item, count):
+    """An item list in the spellings different versions and mods use."""
+    return [f'[{{Slot:0b,id:"minecraft:{item}",count:{count}}}]', f'[{{Slot:0b,id:"minecraft:{item}",Count:{count}b}}]']
+
+
+# Blocks a hopper cannot fill: block data to merge (the first spelling that sticks wins), then either the items that must
+# come out ("items") or the text that must be kept inside the block parcel ("keep": fluids, energy, locked machine slots).
+FILL = {
+    "mekanism:basic_fluid_tank": {"keep": ["minecraft:lava", "4321"], "data": [
+        '{fluid_tanks:[{tank:0b,stored:{id:"minecraft:lava",amount:4321}}]}',
+        '{FluidTanks:[{Tank:0b,stored:{FluidName:"minecraft:lava",Amount:4321}}]}']},
+    "mekanism:basic_energy_cube": {"keep": ["123457"], "data": [
+        '{energy_containers:[{container:0b,stored:123457L}]}', '{EnergyContainers:[{Container:0b,stored:"123457"}]}']},
+    "mekanism:enrichment_chamber": {"keep": ["minecraft:diamond", "7"], "data": [
+        '{items:[{slot:0b,item:{id:"minecraft:diamond",count:7}}]}', '{Items:[{Slot:0b,Item:{id:"minecraft:diamond",Count:7b}}]}']},
+    "create:fluid_tank": {"keep": ["minecraft:water", "3210"], "data": [
+        '{TankContent:{Fluid:{id:"minecraft:water",amount:3210}}}', '{TankContent:{FluidName:"minecraft:water",Amount:3210}}',
+        '{TankContent:{Variant:{fluid:"minecraft:water"},Amount:3210L}}', '{TankContent:{variant:{fluid:"minecraft:water"},amount:3210L}}']},
+    "create:creative_motor": {"keep": ["create:creative_motor"], "data": ["{}"]},
+    "create:depot": {"items": ("emerald", 12), "data": [
+        '{HeldItem:{Item:{id:"minecraft:emerald",count:12}}}', '{HeldItem:{Item:{id:"minecraft:emerald",Count:12b}}}']},
+    "travelersbackpack:standard": {"items": ("coal", 30), "data": [
+        '{Backpack:{id:"travelersbackpack:standard",count:1,components:{"travelersbackpack:backpack_container":[{slot:0,item:{id:"minecraft:coal",count:30}}]}}}']
+        + [f"{{{key}:{{Size:{size},Items:{items}}}}}" for key in ("Inventory", "StorageInventory", "inventory", "Storage")
+           for size in (27, 39, 45) for items in lists("coal", 30)]},
+}
+# Known limit: a placed Sophisticated Backpack has no block item, so it must be left exactly where it is.
+LEFT = {"sophisticatedbackpacks:backpack"}
 ITEMS = ["diamond", "emerald", "iron_ingot", "gold_ingot", "coal", "redstone", "lapis_lazuli", "bone", "string",
          "wheat", "paper", "leather"]
 PER_BLOCK = 48
@@ -65,6 +103,15 @@ def modrinth(slug, loader, mc, version=None):
     if not found:
         raise SystemExit(f"no {slug} {version or ''} for {loader} {mc}")
     return found[0]
+
+
+def curse(spec, mods):
+    """slug=project:file, a file that is only on CurseForge."""
+    slug, ids = spec.split("=")
+    project, file = ids.split(":")
+    print("mod", slug, "CurseForge file", file)
+    fetch(f"https://www.cursemaven.com/curse/maven/{slug}-{project}/{file}/{slug}-{project}-{file}.jar", mods / f"{slug}-{file}.jar")
+    return slug
 
 
 def add_mod(slug, args, mods, seen, version=None):
@@ -225,6 +272,7 @@ def main():
     work = Path(args.work)
     if work.exists():
         raise SystemExit(f"{work} already exists")
+    preset = {}
     mods = work / "mods"
     mods.mkdir(parents=True)
     shutil.copy(args.jar, mods)
@@ -234,8 +282,11 @@ def main():
     keep = {f.name for f in mods.iterdir()}
     slugs = args.mods.split(",")
     for slug in slugs:
-        if slug != "vanilla":
+        if "=" in slug:
+            curse(slug, mods)
+        elif slug != "vanilla":
             add_mod(slug, args, mods, seen)
+    slugs = [s.split("=")[0] for s in slugs]
     if "vanilla" in slugs:
         config = work / "config" / "movingday"
         config.mkdir(parents=True)
@@ -246,16 +297,43 @@ def main():
     server.install()
     server.start()
 
-    server.rcon("forceload add 0 0 95 15")
-    server.rcon("fill 0 99 6 95 99 10 minecraft:stone")
-    placed, x, item_no = [], 2, 0
+    server.rcon("forceload add 0 0 207 15")
+    server.rcon("fill 0 99 6 207 99 10 minecraft:stone")
+    placed, kept, left, x, item_no = [], [], [], 2, 0
     for slug in slugs:
         ok = 0
         for block in BLOCKS[slug]:
             out = server.rcon(f"setblock {x} 100 8 {block}")
             if "Changed the block" not in out:
                 continue
-            item = ITEMS[item_no]
+            if block in LEFT:
+                left.append((block, x))
+                ok += 1
+                x += 4
+                continue
+            if block in FILL:
+                fill = FILL[block]
+                tokens = fill.get("keep") or ["minecraft:" + fill["items"][0]]
+                for data in fill["data"]:
+                    server.rcon(f"data merge block {x} 100 8 {data}", True)
+                    now = server.rcon(f"data get block {x} 100 8", True)
+                    if all(tok in now for tok in tokens):
+                        break
+                else:
+                    print(f"{block} data: {now[:1500]}")
+                    fail(f"{block}: could not be filled for the test")
+                    server.rcon(f"setblock {x} 100 8 minecraft:air", True)
+                    continue
+                if "keep" in fill:
+                    kept.append((block, x, tokens))
+                    print(f"{block}: filled, must keep {tokens}")
+                else:
+                    placed.append((slug, block, x, fill["items"][0]))
+                    preset[x] = fill["items"][1]
+                ok += 1
+                x += 4
+                continue
+            item = ITEMS[item_no % len(ITEMS)]
             item_no += 1
             server.rcon(f'setblock {x} 101 8 minecraft:hopper{{Items:[{{Slot:0b,id:"minecraft:{item}",Count:{PER_BLOCK}b,count:{PER_BLOCK}}}]}}')
             placed.append((slug, block, x, item))
@@ -264,10 +342,13 @@ def main():
         if not ok:
             fail(f"{slug}: none of its blocks could be placed")
     end = time.time() + 90
-    while time.time() < end and any(hopper_left(server, px, it) for _, _, px, it in placed):
+    while time.time() < end and any(hopper_left(server, px, it) for _, _, px, it in placed if px not in preset):
         time.sleep(2)
-    expected = {}
+    expected = dict(preset)
     for slug, block, px, item in placed:
+        if px in preset:
+            print(f"{block}: {preset[px]} {item} inside")
+            continue
         left = hopper_left(server, px, item)
         expected[px] = PER_BLOCK - left
         server.rcon(f"data merge block {px} 101 8 {{Items:[]}}", True)
@@ -275,10 +356,11 @@ def main():
         print(f"{block}: {expected[px]} {item} inside")
     server.rcon("kill @e[type=item]", True)
     for slug in slugs:
-        if not any(s == slug and expected[px] for s, _, px, _ in placed):
+        if not any(s == slug and expected[px] for s, _, px, _ in placed) \
+                and not any(b in BLOCKS[slug] for b, *_ in kept + left):
             fail(f"{slug}: none of its blocks took any items, nothing was tested")
 
-    for ns in sorted({b.split(":")[0] for s, b, _, _ in placed if s != "vanilla"}):
+    for ns in sorted({b.split(":")[0] for b in [p[1] for p in placed] + [k[0] for k in kept] + [e[0] for e in left]} - {"minecraft"}):
         if "ERROR" in server.rcon(f"movingday plan add mod {ns}").upper():
             fail("plan add failed for " + ns)
     server.rcon("movingday plan validate")
@@ -310,13 +392,26 @@ def main():
             if "successful" not in server.rcon(f"execute if block {px} 100 8 minecraft:barrel", True).lower() \
                     and "passed" not in server.rcon(f"execute if block {px} 100 8 minecraft:barrel", True).lower():
                 fail(f"{when}: {block} did not become a barrel")
+        for block, px, tokens in kept:
+            inside = server.rcon(f"data get block {px} 100 8 Items", True)
+            ok = "movingday:parcel" in inside and all(tok in inside for tok in tokens)
+            print(f"{when}: {block}: {tokens} kept in the block parcel - {'ok' if ok else 'WRONG'}")
+            if not ok:
+                fail(f"{when}: {block} parcel does not hold {tokens}: {inside[:900]}")
+        if when == "after packing":
+            for block, px in left:
+                if not re.search("successful|passed", server.rcon(f"execute if block {px} 100 8 {block}", True), re.I):
+                    fail(f"{block} should have been left in place")
+                print(f"{block}: left in place (known limit)")
     verify("after packing")
     server.stop()
     server.check_log()
 
     removed = [f for f in mods.iterdir() if f.name not in keep]
+    away = work / "mods-removed"
+    away.mkdir()
     for f in removed:
-        f.unlink()
+        shutil.move(f, away / f.name)
     print("removed from the server:", ", ".join(f.name for f in removed))
     server.start()
     server.rcon("forceload query", True)
@@ -325,6 +420,15 @@ def main():
     server.rcon("movingday plan validate")
     server.stop()
     server.check_log()
+
+    if removed:
+        for f in list(away.iterdir()):
+            shutil.move(f, mods / f.name)
+        server.start()
+        time.sleep(3)
+        verify("after installing the mod again")
+        server.stop()
+        server.check_log()
 
 
 def hopper_left(server, x, item):

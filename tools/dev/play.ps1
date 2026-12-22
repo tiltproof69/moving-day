@@ -5,7 +5,7 @@
    .\tools\dev\play.ps1 server                          dedicated server on localhost:25565
    .\tools\dev\play.ps1 client -Mc 1.20.1 -Loader forge
 
- -Mc      1.19.2 | 1.20.1 | 1.21.1 (default) | 26.1.2 | 26.4
+ -Mc      1.19.2 | 1.20.1 | 1.21.1 (default) | 26.1.2 | 26.3 | 26.4
  -Loader  neoforge (default) | forge | fabric
 #>
 param(
