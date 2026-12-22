@@ -8,7 +8,7 @@
 
   singleplayer_smoke.py --mc 1.21.1 --build 1.21.1 --loader neoforge --loader-version 21.1.268 --jar path/to/movingday.jar
 
-Needs a display (CI: xvfb), openbox, wmctrl and xdotool. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
+Needs a display (CI: xvfb), openbox and wmctrl. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
 """
 import argparse, gzip, json, os, shutil, struct, subprocess, sys, time
 from pathlib import Path
@@ -128,8 +128,15 @@ def main():
         env["JAVA_HOME"] = args.gradle_java
     wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # closes windows like a desktop does
     log = work / "console-client.log"
-    client = subprocess.Popen(["./gradlew", f":{args.loader}:runClient", "-PopenWorld=smoke", "--no-daemon", "--console=plain"],
-                              cwd=Path("mc") / args.build, env=env, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
+    for attempt in range(4):   # downloading the game assets sometimes fails on CI
+        client = subprocess.Popen(["./gradlew", f":{args.loader}:runClient", "-PopenWorld=smoke", "--no-daemon", "--console=plain"],
+                                  cwd=Path("mc") / args.build, env=env, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
+        while client.poll() is None and "Setting user" not in log.read_text("utf-8", "replace"):
+            time.sleep(1)
+        if client.poll() is None or "ownload" not in log.read_text("utf-8", "replace"):
+            break
+        print("the game did not start (failed download), trying again", flush=True)
+        time.sleep(30)
     end = time.time() + 900
     done = False
     while time.time() < end and client.poll() is None:
@@ -142,10 +149,15 @@ def main():
         ps.fail("the singleplayer game never finished the test steps")
         print("\n".join(log.read_text("utf-8", "replace").splitlines()[-90:]))
     time.sleep(3)
-    ids = subprocess.run(["xdotool", "search", "--name", "Minecraft"], capture_output=True, text=True).stdout.split()
-    print("closing windows", ids)
-    for i in ids:
-        subprocess.run(["wmctrl", "-i", "-c", hex(int(i))], check=False)
+    for attempt in range(10):   # ask politely, like clicking the X, until the game starts to stop
+        if "Stopping" in log.read_text("utf-8", "replace") or client.poll() is not None:
+            break
+        windows = subprocess.run(["wmctrl", "-l"], capture_output=True, text=True)
+        print("open windows:", windows.stdout.strip() or windows.stderr.strip(), flush=True)
+        for line in windows.stdout.splitlines():
+            if "Minecraft" in line:
+                subprocess.run(["wmctrl", "-i", "-c", line.split()[0]], check=False)
+        time.sleep(6)
     try:
         client.wait(180)
     except subprocess.TimeoutExpired:
