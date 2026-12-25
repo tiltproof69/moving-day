@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Plan matching for Minecraft objects. */
 public final class Leaving {
     private Leaving() {
     }
@@ -55,11 +54,6 @@ public final class Leaving {
         return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
     }
 
-    /**
-     * Namespaces of enchantments (and, on Forge, item capability data under {@code ForgeCaps}) on the stack that
-     * belong to a leaving mod (R2 A18). On ≤1.20.4 other item NBT keys are not namespaced and cannot be attributed.
-     * Such data is lost by the game after the mod is removed; Moving Day only reports it.
-     */
     public static Set<String> leavingData(PlanIndex index, ItemStack stack) {
         Set<String> out = new LinkedHashSet<>();
         if (index.isEmpty() || stack.isEmpty()) {

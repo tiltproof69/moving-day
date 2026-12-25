@@ -7,10 +7,6 @@ import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Opens the world named in the environment variable MOVINGDAY_OPEN_WORLD from the title screen (1.19.2 has no
- * {@code --quickPlaySingleplayer} yet). Used by tools/prod-smoke/singleplayer_smoke.py.
- */
 @Mod.EventBusSubscriber(modid = "movingday_testmod", value = Dist.CLIENT)
 public final class OpenWorld {
     private static boolean opened;

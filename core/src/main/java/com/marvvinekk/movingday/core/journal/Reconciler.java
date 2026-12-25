@@ -4,21 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Compares an unfinished batch with the world (R2 A11). It only <em>classifies</em>; it never changes the world.
- * Steps in chunks that are not loaded stay {@link Status#PENDING} and are checked again when the chunk loads.
- */
 public final class Reconciler {
     public enum Status {
-        /** The source block is still there with its original contents: the step did not reach the disk. */
         NOT_APPLIED,
-        /** The source block is gone and every crate is present: the step reached the disk. */
         APPLIED,
-        /** Chunk not loaded; check later. */
         PENDING,
-        /** Anything else. Reported to ops; nothing is changed automatically. */
         NEEDS_REVIEW,
-        /** The step itself did not change the world (skipped, left in place, rolled back). */
         NO_CHANGE
     }
 
@@ -26,15 +17,9 @@ public final class Reconciler {
         UNLOADED, ORIGINAL, CHANGED, GONE
     }
 
-    /** World access, implemented by the Minecraft layer on the server thread. */
     public interface WorldProbe {
-        /**
-         * State of the source position. ORIGINAL if the block is the journaled block and its handler contents
-         * hash to {@code snapshotHash}.
-         */
         SourceState source(String dimension, List<Integer> pos, String blockId, String snapshotHash);
 
-        /** True if a Moving Crate is present at {@code pos}; null if its chunk is not loaded. */
         Boolean cratePresent(String dimension, List<Integer> pos);
     }
 
@@ -44,7 +29,6 @@ public final class Reconciler {
     private Reconciler() {
     }
 
-    /** Results that changed the world and therefore need checking. */
     static boolean changedWorld(Object result) {
         return "packed".equals(result) || "sealed".equals(result);
     }

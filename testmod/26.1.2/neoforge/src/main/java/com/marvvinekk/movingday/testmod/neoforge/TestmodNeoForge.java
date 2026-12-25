@@ -54,7 +54,6 @@ public final class TestmodNeoForge {
         event.register(Registries.TEST_FUNCTION, helper -> AllTests.ALL.forEach((name, body) -> helper.register(id(name), body)));
     }
 
-    /** 26.x GameTests are registry entries: one function instance per test, all on the 8×8×8 "empty" structure. */
     private static void onGameTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> env = event.registerEnvironment(id("default"),
                 new TestEnvironmentDefinition.AllOf(List.of()));
@@ -67,15 +66,12 @@ public final class TestmodNeoForge {
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
         MachineBlockEntity.transactionOpen = () -> net.neoforged.neoforge.transfer.transaction.Transaction.getLifecycle()
                 != net.neoforged.neoforge.transfer.transaction.Transaction.Lifecycle.NONE;
-        // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
         event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.machineType,
                 (be, side) -> side == null ? readOnly(machine(be)) : machine(be));
-        // VanillaContainerWrapper.of caches per container: every part of the shared multiblock gets the same handler
         event.registerBlockEntity(Capabilities.Item.BLOCK, TestmodContent.sharedType,
                 (be, side) -> VanillaContainerWrapper.of(SharedBlockEntity.SHARED));
     }
 
-    /** Shows the same slots but refuses every insert and extract. */
     private static ResourceHandler<ItemResource> readOnly(ResourceHandler<ItemResource> h) {
         return new DelegatingResourceHandler<>(h) {
             @Override

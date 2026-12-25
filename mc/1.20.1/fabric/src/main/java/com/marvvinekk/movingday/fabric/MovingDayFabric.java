@@ -17,11 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 
-/**
- * Fabric 1.21.1 entry point: wires Fabric API events to {@link CommonEvents}. Fabric API has no pickup, craft or
- * place event and SPEC 7.3 allows no mixin for them on this version, so those warnings are NeoForge-only here;
- * Fabric players get the warning when they right-click with or on a leaving item/block.
- */
 public final class MovingDayFabric implements ModInitializer {
     @Override
     public void onInitialize() {
@@ -32,7 +27,6 @@ public final class MovingDayFabric implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(CommonEvents::serverStarted);
         ServerLifecycleEvents.SERVER_STOPPING.register(CommonEvents::serverStopping);
         ServerLifecycleEvents.SERVER_STOPPED.register(CommonEvents::serverStopped);
-        // "after save": MinecraftServerSaveMixin (Fabric API 0.92 has no AFTER_SAVE event)
         ServerTickEvents.END_SERVER_TICK.register(CommonEvents::serverTick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> CommonEvents.playerJoined(handler.getPlayer()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

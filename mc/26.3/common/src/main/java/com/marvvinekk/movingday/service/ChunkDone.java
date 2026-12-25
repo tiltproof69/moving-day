@@ -9,12 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/**
- * Auto mode's per-dimension set of finished chunks (R2 A19), reset when the plan changes. Losing it only causes
- * an idempotent re-scan.
- */
 public final class ChunkDone extends SavedData {
-    /** File: {@code <dimension>/data/movingday/chunks.dat}. A null data-fix type is handled by NeoForge and Fabric API (R2 A20). */
     private static final SavedDataType<ChunkDone> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath("movingday", "chunks"), ChunkDone::new,
             RecordCodecBuilder.create(i -> i.group(
@@ -38,7 +33,6 @@ public final class ChunkDone extends SavedData {
         done.forEach(this.done::add);
     }
 
-    /** True if the chunk was finished under this plan. Resets the set if the plan changed. */
     public boolean isDone(long chunk, String currentPlanHash) {
         if (!planHash.equals(currentPlanHash)) {
             planHash = currentPlanHash;

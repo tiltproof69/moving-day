@@ -5,10 +5,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/**
- * Every SPEC 8 GameTest by name (26.x registers test functions and instances in registries; NeoForge uses this
- * list, Fabric uses its own {@code @GameTest} methods that call the same bodies).
- */
 public final class AllTests {
     public static final Map<String, Consumer<GameTestHelper>> ALL = new LinkedHashMap<>();
 

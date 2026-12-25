@@ -1,9 +1,7 @@
-// Convention shared by common/ and every loader project of this Minecraft version.
 plugins {
     id 'java-library'
 }
 
-// ---- Shared metadata from the repository root (mod.properties) ----
 def repoRoot = rootProject.projectDir.toPath().resolve('../..').normalize().toFile()
 def shared = new Properties()
 new File(repoRoot, 'mod.properties').withReader('UTF-8') { shared.load(it) }
@@ -12,12 +10,9 @@ project.ext.set('repoRoot', repoRoot)
 group = shared.getProperty('group')
 version = shared.getProperty('mod_version')
 
-// Release channel per loader (<loader>_release_type in gradle.properties; P8 publishing reads it too).
-// "beta" marks builds for a loader that is itself still in beta (NeoForge 26.4): release channel and description.
 project.ext.set('release_type', project.findProperty("${project.name}_release_type") ?: 'release')
 
 base {
-    // Release jars: movingday-<loader>-<mc>-<version>.jar
     archivesName = "${mod_id}-${project.name}-${minecraft_version}"
 }
 
@@ -31,7 +26,6 @@ tasks.withType(JavaCompile).configureEach {
     options.release = (java_version as int)
 }
 
-// ---- core/ is compiled INTO every jar (SPEC 7.1): no Jar-in-Jar, no relocation needed ----
 sourceSets.main.java.srcDir(new File(repoRoot, 'core/src/main/java'))
 sourceSets.main.resources.srcDir(new File(repoRoot, 'core/src/main/resources'))
 
@@ -92,7 +86,6 @@ processResources {
     filesMatching(['pack.mcmeta', 'fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
         expand expandProps
     }
-    // Mod icon (the one from assets/, also used for CurseForge/Modrinth).
     from(new File(repoRoot, 'assets/moving-day-icon-400.png')) {
         rename { "${mod_id}.png" }
     }

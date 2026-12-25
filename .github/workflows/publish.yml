@@ -1,13 +1,3 @@
-# Publishes a tagged release to CurseForge, Modrinth and GitHub Releases.
-#
-# SAFE BY DEFAULT: everything runs as a dry run (nothing is uploaded) unless the repository variable
-# PUBLISH_ENABLED is set to 'true' (Settings > Secrets and variables > Actions > Variables). The upload also needs
-# these repository secrets (placeholders until the projects exist):
-#   CURSEFORGE_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_TOKEN, MODRINTH_PROJECT_ID
-# Optional variable PUBLISH_ONLY (e.g. "curseforge" or "modrinth,github") limits which sites get the files; empty means all.
-# Optional variable SKIP_UPLOAD (e.g. "1.20.1-forge") leaves those targets out of the CurseForge and Modrinth uploads.
-# GitHub uses the workflow's own GITHUB_TOKEN. Each publish step also needs a "## [<version>]" section in
-# CHANGELOG.md for the mod version being released.
 name: publish
 
 on:
@@ -23,7 +13,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # -Pmovingday.publish=true turns the dry run off (see gradle/publishing.gradle).
   PUBLISH_FLAG: ${{ vars.PUBLISH_ENABLED == 'true' && github.event_name == 'push' && '-Pmovingday.publish=true' || '' }}
 
 jobs:
@@ -32,7 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
-      # One target refusing a file (for example a game version CurseForge does not list yet) must not stop the others.
       fail-fast: false
       max-parallel: 5
       matrix:
@@ -64,14 +52,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: chmod +x gradlew
       - name: Build the jar (targets that skip an upload still need their jar for the GitHub release)
-        # Maven Central sometimes answers 429 when all targets start at once, so try again after a pause.
         run: |
           for i in 1 2 3; do ./gradlew :${{ matrix.loader }}:assemble --console=plain && exit 0; sleep $((i * 30)); done
           exit 1
       - name: Show what will be published
         run: ./gradlew :${{ matrix.loader }}:publishInfo --console=plain
       - name: CurseForge (dry run unless PUBLISH_ENABLED)
-        # Targets listed in the repository variable SKIP_UPLOAD (for example "1.20.1-forge") were uploaded by hand.
         if: ${{ (vars.PUBLISH_ONLY == '' || contains(vars.PUBLISH_ONLY, 'curseforge')) && !contains(vars.SKIP_UPLOAD, format('{0}-{1}', matrix.mc, matrix.loader)) }}
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -115,7 +101,6 @@ jobs:
           path: dist
           merge-multiple: true
       - run: ls -l dist
-      # One release for all jars: the 26.4 Fabric build publishes it and attaches every other jar from dist/.
       - name: GitHub release (dry run unless PUBLISH_ENABLED)
         working-directory: mc/26.4
         env:

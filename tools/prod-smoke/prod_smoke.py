@@ -1,23 +1,9 @@
 #!/usr/bin/env python3
-"""Runs a release jar on a real (production) dedicated server together with a real storage mod.
-
-1. installs the loader's server, adds the release jar, the storage mods (Modrinth) and Fabric API if needed
-2. places the mods' blocks, fills them through hoppers, marks the mods as leaving and runs "pack loaded"
-3. counts the items in the barrels with vanilla commands, not with Moving Day's own report
-4. stops the server, REMOVES the storage mods, starts it again and counts once more
-
-  prod_smoke.py --mc 1.21.1 --loader neoforge --loader-version 21.1.268 --jar path/to/movingday.jar --mods iron-chests
-
-Meant for CI (.github/workflows/prod-smoke.yml). It downloads server files and writes eula=true into its work folder,
-so running it means you accept the Minecraft EULA. Exit code 0 when every check passed.
-"""
 import argparse, json, re, secrets, shutil, socket, struct, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 
 UA = {"User-Agent": "moving-day-ci"}
-# Blocks to try per mod (mods not listed here: up to four chest-like blocks read from the jar); ids that do not exist in a version are skipped, but each mod needs at least one that works.
 BLOCKS = {
-    # no mod at all: marks two vanilla blocks as leaving (for loader versions the storage mods do not support)
     "vanilla": ["minecraft:trapped_chest", "minecraft:dispenser"],
     "iron-chests": ["ironchest:iron_chest", "ironchest:gold_chest", "ironchest:diamond_chest"],
     "storagedrawers": ["storagedrawers:oak_full_drawers_1", "storagedrawers:oak_full_drawers_2"],
@@ -35,12 +21,9 @@ BLOCKS["vanilla"] += ["minecraft:furnace"]
 
 
 def lists(item, count):
-    """An item list in the spellings different versions and mods use."""
     return [f'[{{Slot:0b,id:"minecraft:{item}",count:{count}}}]', f'[{{Slot:0b,id:"minecraft:{item}",Count:{count}b}}]']
 
 
-# Blocks a hopper cannot fill: block data to merge (the first spelling that sticks wins), then either the items that must
-# come out ("items") or the text that must be kept inside the block parcel ("keep": fluids, energy, locked machine slots).
 FILL = {
     "mekanism:basic_fluid_tank": {"keep": ["minecraft:lava", "4321"], "data": [
         '{fluid_tanks:[{tank:0b,stored:{id:"minecraft:lava",amount:4321}}]}',
@@ -57,10 +40,9 @@ FILL = {
         '{HeldItem:{Item:{id:"minecraft:emerald",count:12}}}', '{HeldItem:{Item:{id:"minecraft:emerald",Count:12b}}}']},
     "travelersbackpack:standard": {"items": ("coal", 30), "data": [
         '{Backpack:{id:"travelersbackpack:standard",count:1,components:{"travelersbackpack:backpack_container":[{slot:0,item:{id:"minecraft:coal",count:30}}]}}}']
-        + ['{Backpack:{tag:{Inventory:{Size:27,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}}}',   # 1.20.1
-           '{Inventory:{Size:39,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}']},                   # 1.19.2 Forge
+        + ['{Backpack:{tag:{Inventory:{Size:27,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}}}',
+           '{Inventory:{Size:39,Items:[{Slot:0,id:"minecraft:coal",Count:30b}]}}']},
 }
-# Known limit: a placed Sophisticated Backpack has no block item, so it must be left exactly where it is.
 LEFT = {"sophisticatedbackpacks:backpack"}
 ITEMS = ["diamond", "emerald", "iron_ingot", "gold_ingot", "coal", "redstone", "lapis_lazuli", "bone", "string",
          "wheat", "paper", "leather"]
@@ -106,7 +88,6 @@ def modrinth(slug, loader, mc, version=None):
 
 
 def curse(spec, mods):
-    """slug=project:file, a file that is only on CurseForge."""
     slug, ids = spec.split("=")
     project, file = ids.split(":")
     print("mod", slug, "CurseForge file", file)
@@ -152,7 +133,6 @@ class Server:
             fetch(url, w / "installer.jar")
             subprocess.run(["java", "-jar", "installer.jar", "--installServer"], cwd=w, check=True, stdout=subprocess.DEVNULL)
             argfile = next(w.glob("libraries/net/*/*/*/unix_args.txt"))
-            # fml.queryResult: Forge asks before loading a world with a removed mod; a server owner answers "confirm".
             self.cmd = ["java", "-Xmx3G", "-Dfml.queryResult=confirm", f"@{argfile.relative_to(w).as_posix()}", "nogui"]
         (w / "eula.txt").write_text("eula=true\n")
         (w / "server.properties").write_text("\n".join([
@@ -202,7 +182,7 @@ class Server:
                 raise IOError("rcon login failed")
             s.sendall(packet(2, 2, command))
             out = read(s)[1]
-            if len(out) >= 4096 or command.startswith("data get"):  # long answers come in several packets
+            if len(out) >= 4096 or command.startswith("data get"):
                 s.settimeout(1)
                 try:
                     while True:
@@ -223,7 +203,7 @@ class Server:
         text = self.text()
         for bad in ("Mixin apply failed", "NoSuchMethodError", "NoSuchFieldError", "NoClassDefFoundError", "AbstractMethodError"):
             for line in text.splitlines():
-                if bad in line and "io.netty" not in line:  # netty's native probing on NeoForge 26.x, harmless
+                if bad in line and "io.netty" not in line:
                     fail(f"start {self.n}: {line[:300]}")
                     break
         for line in text.splitlines():
@@ -234,7 +214,6 @@ class Server:
 
 
 def stacks(snbt):
-    """The top-level entries of an SNBT list, with everything nested deeper cut out (so parcel contents do not count)."""
     out, depth, cur = [], 0, ""
     for c in snbt[snbt.find("["):] if "[" in snbt else "":
         if c in "{[":
@@ -252,7 +231,6 @@ def stacks(snbt):
 
 
 def count(server, x, item):
-    """Items of one kind in every container of the column above the platform (vanilla /data only)."""
     total = 0
     for y in range(100, 106):
         for stack in stacks(server.rcon(f"data get block {x} {y} 8 Items", True)):
@@ -361,7 +339,6 @@ def main():
             fail(f"{slug}: none of its blocks took any items, nothing was tested")
 
     if kept or preset:
-        # /data only changes the saved form; some mods keep a live copy that is read when the block loads
         server.stop()
         server.start()
         time.sleep(3)

@@ -8,7 +8,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** SPEC 8 packing tests on Forge (bodies in {@link PackTests}). */
 @GameTestHolder(TestmodContent.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class ForgePackTests {

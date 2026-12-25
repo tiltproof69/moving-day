@@ -26,14 +26,6 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-/**
- * Applies the plan's item actions to one stack (SPEC 4.5 "Items"): {@code parcel} → parcel(s), {@code swap} →
- * replacement, otherwise nested containers (shulker {@code minecraft:container}, {@code bundle_contents}) are
- * processed recursively up to depth 8. Parcels are never written into nested containers: they come out as
- * "outside" stacks for the caller to place in the top-level inventory or a crate.
- *
- * <p>In dry-run mode nothing is written: parcels are placeholders, so callers can plan slots and bytes.
- */
 public final class ItemProcessor {
     public static final int MAX_DEPTH = 8;
 
@@ -72,7 +64,6 @@ public final class ItemProcessor {
         return parcels + swaps > 0;
     }
 
-    /** Processes a list of top-level stacks (e.g. extracted items) into the final list to store. */
     public List<ItemStack> processAll(List<ItemStack> stacks) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : Stacks.split(stacks)) {
@@ -85,7 +76,6 @@ public final class ItemProcessor {
         return out;
     }
 
-    /** Returns the same instance in {@code inPlace} when nothing changed. */
     public Out process(ItemStack stack, int depth) {
         if (stack.isEmpty() || Parcels.isParcel(stack)) {
             return new Out(stack, List.of());
@@ -131,7 +121,6 @@ public final class ItemProcessor {
             }
             return p;
         } catch (IOException | RuntimeException e) {
-            // Never lose the item: keep it as it is (still a normal item while the mod is installed).
             failures++;
             MovingDay.LOG.error("Moving Day: cannot write a parcel for {}; kept as is", Stacks.id(part), e);
             notes.add("parcel failed: " + Stacks.id(part));
@@ -139,7 +128,6 @@ public final class ItemProcessor {
         }
     }
 
-    /** Dry-run stand-in with roughly the size of a real parcel. */
     private ItemStack placeholder(ItemStack part) {
         parcels++;
         parcelledItems += part.getCount();

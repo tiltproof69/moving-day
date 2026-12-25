@@ -7,18 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Small, dependency-free JSON reader and writer.
- *
- * <p>Values map to Java as: object → {@code LinkedHashMap<String, Object>} (key order kept), array →
- * {@code ArrayList<Object>}, string → {@link String}, integral number → {@link Long}, other number →
- * {@link Double}, {@code true/false} → {@link Boolean}, {@code null} → {@code null}.
- *
- * <p>{@link #parseLenient} also accepts {@code //} and {@code /* *}{@code /} comments and trailing commas
- * (hand-edited config files, SPEC 4.1). {@link #parse} is strict (ledger, journal, remote plans are parsed
- * leniently too, but machine files use strict). Duplicate keys and nesting deeper than {@value #MAX_DEPTH}
- * are rejected in both modes.
- */
 public final class Json {
     public static final int MAX_DEPTH = 64;
 
@@ -33,14 +21,12 @@ public final class Json {
         return new Parser(text, true).parseDocument();
     }
 
-    /** Compact single-line output (used for .jsonl records). */
     public static String write(Object value) {
         StringBuilder sb = new StringBuilder();
         new Writer(sb, null).value(value, 0);
         return sb.toString();
     }
 
-    /** Pretty output with 2-space indentation and a trailing newline. */
     public static String writePretty(Object value) {
         StringBuilder sb = new StringBuilder();
         new Writer(sb, "  ").value(value, 0);
@@ -48,7 +34,6 @@ public final class Json {
         return sb.toString();
     }
 
-    /** Ordered object builder: {@code Json.obj("a", 1, "b", "x")}. Null values are skipped. */
     public static Map<String, Object> obj(Object... keyValues) {
         if (keyValues.length % 2 != 0) {
             throw new IllegalArgumentException("odd number of arguments");
@@ -61,8 +46,6 @@ public final class Json {
         }
         return map;
     }
-
-    // ------------------------------------------------------------------------------------------------ parser
 
     private static final class Parser {
         private final String s;
@@ -77,7 +60,6 @@ public final class Json {
         }
 
         Object parseDocument() throws JsonException {
-            // Tolerate a UTF-8 BOM.
             if (s.startsWith("﻿")) {
                 pos = 1;
             }
@@ -163,7 +145,7 @@ public final class Json {
         }
 
         private Map<String, Object> object(int depth) throws JsonException {
-            pos++; // {
+            pos++;
             Map<String, Object> map = new LinkedHashMap<>();
             skipWs();
             if (peek() == '}') {
@@ -204,7 +186,7 @@ public final class Json {
         }
 
         private List<Object> array(int depth) throws JsonException {
-            pos++; // [
+            pos++;
             List<Object> list = new ArrayList<>();
             skipWs();
             if (peek() == ']') {
@@ -239,7 +221,7 @@ public final class Json {
         }
 
         private String string() throws JsonException {
-            pos++; // opening quote
+            pos++;
             StringBuilder sb = new StringBuilder();
             while (true) {
                 if (pos >= s.length()) {
@@ -333,8 +315,6 @@ public final class Json {
             }
         }
     }
-
-    // ------------------------------------------------------------------------------------------------ writer
 
     private static final class Writer {
         private final StringBuilder sb;

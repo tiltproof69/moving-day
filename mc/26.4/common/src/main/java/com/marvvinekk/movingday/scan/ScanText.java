@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-/** Chat rendering of a {@link ScanReport}: what can be packed, then what cannot be saved (SPEC 4.4). */
 public final class ScanText {
     private static final int MAX_CANNOT_LINES = 12;
 

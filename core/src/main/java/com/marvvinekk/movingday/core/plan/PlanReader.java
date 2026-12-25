@@ -8,11 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Reads plan JSON into a {@link Plan}, applying the same structural rules as {@code schema/plan.schema.json}.
- * Never throws for bad content: invalid parts are reported as {@link Problem}s and dropped (an invalid leaving
- * entry is skipped; an invalid optional field falls back to its default).
- */
 public final class PlanReader {
     static final Set<String> TOP_KEYS = Set.of("$schema", "formatVersion", "pack", "notice", "remote", "leaving",
             "auto", "reminders");
@@ -26,7 +21,6 @@ public final class PlanReader {
     public static final int MAX_TEXT = 256;
     public static final int MAX_ENTRIES = 1024;
 
-    /** The plan (never null; {@link Plan#EMPTY} if the text is unusable) plus every problem found. */
     public record Result(Plan plan, List<Problem> problems) {
         public boolean hasErrors() {
             return problems.stream().anyMatch(Problem::isError);
@@ -40,10 +34,6 @@ public final class PlanReader {
         this.source = source;
     }
 
-    /**
-     * @param text   JSON (comments and trailing commas tolerated)
-     * @param source {@link LeavingEntry#LOCAL} or {@link LeavingEntry#REMOTE}
-     */
     public static Result read(String text, String source) {
         PlanReader r = new PlanReader(source);
         Object root;
@@ -229,8 +219,6 @@ public final class PlanReader {
         }
         return new LeavingEntry(match, removedIn, reason, message, blocks, items, replacement, source);
     }
-
-    // ------------------------------------------------------------------------------------------------ helpers
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> object(Object v, String path) {

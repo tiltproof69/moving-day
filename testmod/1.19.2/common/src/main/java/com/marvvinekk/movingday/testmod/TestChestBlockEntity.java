@@ -13,7 +13,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A plain modded chest (vanilla {@code Container}, 27 slots). */
 public class TestChestBlockEntity extends BaseContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
 
@@ -31,7 +30,6 @@ public class TestChestBlockEntity extends BaseContainerBlockEntity {
         return ChestMenu.threeRows(containerId, inventory, this);
     }
 
-    /** Puts a stack in a slot without the size clamp (oversized stacks for count-splitting tests). */
     public void forceItem(int slot, ItemStack stack) {
         items.set(slot, stack);
         setChanged();

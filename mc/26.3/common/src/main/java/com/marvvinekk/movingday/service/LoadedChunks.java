@@ -9,10 +9,6 @@ import java.util.Map;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
-/**
- * Loaded chunk positions per dimension, kept from the loaders' chunk load/unload events. The event handlers only
- * record positions (no world access, R2 R19); jobs re-check {@code isLoaded} before touching a chunk.
- */
 public final class LoadedChunks {
     private final Map<ResourceKey<Level>, LongOpenHashSet> loaded = new HashMap<>();
     private final Deque<Pending> autoQueue = new ArrayDeque<>();
@@ -52,7 +48,6 @@ public final class LoadedChunks {
         return !autoQueue.isEmpty();
     }
 
-    /** Re-queues every loaded chunk (auto mode switched on or the plan changed). */
     public synchronized void enqueueAllLoaded() {
         loaded.forEach((dim, set) -> set.forEach((long c) -> {
             if (queuedKeys.add(c ^ ((long) dim.identifier().hashCode() << 1))) {

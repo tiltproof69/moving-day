@@ -1,5 +1,3 @@
-# The filmed player's own things: leaving items loose in the inventory, inside a shulker box with mixed items,
-# and in the ender chest. Arguments: leaving_a, leaving_b (item ids from the leaving mod).
 clear @s
 $give @s $(leaving_a) 4
 $give @s $(leaving_b) 2

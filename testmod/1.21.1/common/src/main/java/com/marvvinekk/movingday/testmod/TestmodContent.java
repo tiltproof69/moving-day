@@ -12,11 +12,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-/**
- * Content of the "leaving" test mod (SPEC 7.1). Each loader calls the register methods in registry order
- * (data components, blocks, items, block entity types) and exposes the machine and shared blocks through its
- * item interface.
- */
 public final class TestmodContent {
     public static final String MOD_ID = "movingday_testmod";
 

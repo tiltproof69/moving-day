@@ -22,24 +22,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-/**
- * Crash harness (SPEC 8): starts a testmod dedicated server (1.19.2, 1.20.1, 1.21.1 or 26.x), fills a field of leaving blocks, starts
- * {@code /movingday pack loaded}, hard-kills the whole server process tree at a random moment, restarts and checks
- * that the item totals (crates, parcels resolved, block contents, item entities) never changed. Repeats, then lets
- * the last job finish and checks that every leaving block was packed.
- *
- * <pre>
- *   java tools/crash-harness/CrashHarness.java [--mc 1.21.1|1.19.2|1.20.1|26.1.2|26.3|26.4] [--loader neoforge|forge|fabric|both]
- *                                              [--kills N] [--blocks N] [--seed S]
- * </pre>
- *
- * "both" means the two loaders of that version (1.21.1 and 26.x: NeoForge + Fabric; 1.20.1: Forge + Fabric; 1.19.2: Forge only).
- * Run from the repository root with JDK 17+. Uses {@code mc/<mc>/gradlew :<loader>:runCrashServer --no-daemon}
- * so the server JVM is a descendant of the harness and can be killed (TerminateProcess / SIGKILL), not stopped.
- * The game directory is {@code mc/<mc>/<loader>/build/crash-harness}; it is wiped at the start. By running this
- * you accept the Minecraft EULA for that dev server (eula.txt is written with eula=true).
- * Exit code 0 = all checks passed.
- */
 public final class CrashHarness {
     private static final Pattern COUNT = Pattern.compile(
             "total=(\\d+) kinds=(\\d+) leaving=(\\d+) crates=(\\d+) unreadable=(\\d+) unloaded=(\\d+) hash=([0-9a-f]+)");
@@ -133,7 +115,7 @@ public final class CrashHarness {
             Count last = baseline;
             for (int k = 1; k <= kills && last.leaving() > 0; k++) {
                 startPack();
-                long delay = 300 + random.nextInt(20_000); // the job saves every 256 blocks (~13 s here): kills land before and after
+                long delay = 300 + random.nextInt(20_000);
                 Thread.sleep(delay);
                 log("kill #" + k + " after " + delay + " ms");
                 kill();
@@ -201,8 +183,6 @@ public final class CrashHarness {
         }
     }
 
-    // --- server ------------------------------------------------------------------------------------------------
-
     private void prepare() throws IOException {
         if (Files.exists(gameDir)) {
             try (Stream<Path> walk = Files.walk(gameDir)) {
@@ -228,7 +208,6 @@ public final class CrashHarness {
                 "generate-structures=false",
                 "spawn-protection=0",
                 "max-tick-time=-1",
-                // 1.21.2+: an empty server stops ticking after 60 s, which would freeze the job (older versions ignore it)
                 "pause-when-empty-seconds=0",
                 "view-distance=4",
                 "simulation-distance=4",
@@ -241,7 +220,6 @@ public final class CrashHarness {
                   ]
                 }
                 """);
-        // slow the job down so kills land in the middle of it
         Files.writeString(gameDir.resolve("config/movingday/settings.json"), """
                 {
                   "tickBudgetMs": 1,
@@ -283,12 +261,10 @@ public final class CrashHarness {
         log("server up (launch " + launch + ")");
     }
 
-    /** Graceful stop (the final flushing save runs). */
     private void stopServer() throws InterruptedException {
         try {
             rcon("stop");
         } catch (IOException e) {
-            // the connection may close before the reply
         }
         if (!server.waitFor(180, TimeUnit.SECONDS)) {
             fail("server did not stop");
@@ -296,7 +272,6 @@ public final class CrashHarness {
         }
     }
 
-    /** Hard kill: every process in the tree at once (the game JVM never gets to save). */
     private void kill() {
         List<ProcessHandle> tree = new ArrayList<>(server.toHandle().descendants().toList());
         tree.add(server.toHandle());
@@ -337,7 +312,6 @@ public final class CrashHarness {
         fail("final job did not finish in time");
     }
 
-    /** Counts once every force-loaded chunk is there; right after a start some may still be loading. */
     private Count count() throws Exception {
         long deadline = System.currentTimeMillis() + 120_000;
         Count c = countNow();
@@ -364,8 +338,6 @@ public final class CrashHarness {
             return s.getLocalPort();
         }
     }
-
-    // --- RCON (same protocol as tools/rcon/Rcon.java) -----------------------------------------------------------
 
     private String rcon(String command) throws IOException {
         try (Socket s = new Socket()) {

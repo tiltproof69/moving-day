@@ -9,10 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * A machine: slot 0 input, slot 1 output, slot 2 "catalyst" that the loader item interface can insert into but
- * never extract from (SPEC 7.1). The block entity itself is not a {@code Container}.
- */
 public class MachineBlockEntity extends BlockEntity {
     public static final int LOCKED_SLOT = 2;
 

@@ -71,7 +71,7 @@ class SchedulerAndSettingsTest {
             @Override
             public boolean step() {
                 log.add("x");
-                now[0] += 1_000_000; // each unit takes 1 ms
+                now[0] += 1_000_000;
                 return true;
             }
 

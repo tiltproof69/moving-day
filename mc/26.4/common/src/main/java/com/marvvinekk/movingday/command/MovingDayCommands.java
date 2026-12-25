@@ -55,10 +55,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
-/**
- * {@code /movingday} (SPEC 4.4–4.8). Brigadier argument types and {@code hasPermission(int)} on ≤1.21.1
- * (R2 A13). Click targets always start with '/' and use only literal/word/integer arguments.
- */
 public final class MovingDayCommands {
     private static final int DEFAULT_SCAN_RADIUS = 8;
     private static final int BIG_RADIUS = 16;
@@ -145,16 +141,10 @@ public final class MovingDayCommands {
         dispatcher.register(root);
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
     private static Translations t(CommandSourceStack s) {
         return Texts.lang(s);
     }
 
-    /**
-     * 26.x dedicated servers stop ticking after {@code pause-when-empty-seconds} without players, and jobs only run on
-     * ticks: tell an op who starts a job on an empty server (nothing is lost, the job resumes when someone joins).
-     */
     private static void warnIfServerPauses(CommandSourceStack s, Translations t) {
         if (s.getServer() instanceof DedicatedServer ds && ds.pauseWhenEmptySeconds() > 0 && ds.getPlayerCount() == 0) {
             say(s, Texts.tr(t, "movingday.jobs.paused_when_empty", ds.pauseWhenEmptySeconds()).withStyle(ChatFormatting.YELLOW));
@@ -196,8 +186,6 @@ public final class MovingDayCommands {
         say(s, Texts.tr(t, "movingday.about.commands").withStyle(ChatFormatting.GRAY));
         return 1;
     }
-
-    // --- scan --------------------------------------------------------------------------------------------------
 
     private static int scanMe(CommandSourceStack s) throws CommandSyntaxException {
         ServerPlayer p = s.getPlayerOrException();
@@ -257,7 +245,6 @@ public final class MovingDayCommands {
         return 1;
     }
 
-    /** [Confirm] button, or the backup sentence to type for big operations (SPEC 4.5). */
     private static void offerConfirm(CommandSourceStack s, Translations t, String commandPrefix, String token,
                                      boolean needsBackup) {
         if (needsBackup) {
@@ -270,8 +257,6 @@ public final class MovingDayCommands {
                     Texts.tr(t, "movingday.ui.confirm.hover")));
         }
     }
-
-    // --- pack --------------------------------------------------------------------------------------------------
 
     private static int packMe(CommandSourceStack s, String token) throws CommandSyntaxException {
         ServerPlayer p = s.getPlayerOrException();
@@ -409,8 +394,6 @@ public final class MovingDayCommands {
         return opened;
     }
 
-    // --- report ------------------------------------------------------------------------------------------------
-
     private static int report(CommandSourceStack s, String batch) {
         ServerState st = ServerState.get();
         try {
@@ -428,8 +411,6 @@ public final class MovingDayCommands {
             return fail(s, "movingday.error.io", e.getMessage());
         }
     }
-
-    // --- plan --------------------------------------------------------------------------------------------------
 
     private static int planList(CommandSourceStack s) {
         ServerState st = ServerState.get();
@@ -540,8 +521,6 @@ public final class MovingDayCommands {
         return 1;
     }
 
-    // --- parcels -----------------------------------------------------------------------------------------------
-
     private static int recover(CommandSourceStack s, UUID uuid, ServerPlayer target) throws CommandSyntaxException {
         ServerState st = ServerState.get();
         ServerPlayer p = target != null ? target : s.getPlayerOrException();
@@ -577,7 +556,6 @@ public final class MovingDayCommands {
         return 1;
     }
 
-    /** A parcel this world's ledger does not know (copied world, lost ledger): the op in hand vouches for it. */
     private static int adopt(CommandSourceStack s) throws CommandSyntaxException {
         ServerState st = ServerState.get();
         ServerPlayer p = s.getPlayerOrException();
@@ -612,8 +590,6 @@ public final class MovingDayCommands {
         }
         return old.size();
     }
-
-    // --- jobs / reconcile --------------------------------------------------------------------------------------
 
     private static int jobs(CommandSourceStack s) {
         ServerState st = ServerState.get();

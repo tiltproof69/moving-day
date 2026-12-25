@@ -1,4 +1,3 @@
-# arrange.ps1 <titlePattern> <x> <y> <w> <h>
 param([string]$pat, [int]$x, [int]$y, [int]$w, [int]$h)
 Add-Type @"
 using System; using System.Runtime.InteropServices;

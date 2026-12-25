@@ -1,6 +1,3 @@
-# Builds the Moving Day showcase on Minecraft 1.21.1 with Iron Chests and Sophisticated Storage installed.
-# Run as the player who will be filmed, in a superflat world:  /function movingday_showcase:build
-# Every mod-specific id is in this file; all were checked on a 1.21.1 NeoForge server (docs/COMPATIBILITY.md).
 function movingday_showcase:setup
 function movingday_showcase:room {new_storage:"sophisticatedstorage:barrel"}
 function movingday_showcase:chest {x:2,z:7,block:"ironchest:iron_chest",kit:"ingots"}

@@ -3,15 +3,10 @@ package com.marvvinekk.movingday.core.plan;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/**
- * What a leaving entry matches: {@code mod:<namespace>}, {@code item:<id>}, {@code block:<id>} or
- * {@code tag:<item-or-block tag>} (a leading {@code #} on the tag is tolerated).
- */
 public record Match(Kind kind, String value) {
     public enum Kind {
         MOD, ITEM, BLOCK, TAG;
 
-        /** Higher = more specific; used when several entries match the same thing. */
         public int specificity() {
             switch (this) {
                 case ITEM:
@@ -28,7 +23,6 @@ public record Match(Kind kind, String value) {
     public static final Pattern NAMESPACE = Pattern.compile("[a-z0-9_.-]{1,64}");
     public static final Pattern RESOURCE_ID = Pattern.compile("[a-z0-9_.-]{1,64}:[a-z0-9_./-]{1,256}");
 
-    /** Parses a match string, or returns null if it is malformed. */
     public static Match parse(String text) {
         if (text == null) {
             return null;
@@ -65,7 +59,6 @@ public record Match(Kind kind, String value) {
         return colon < 0 ? "minecraft" : id.substring(0, colon);
     }
 
-    /** The namespace (mod id) this entry is about; for tags, the tag's namespace. */
     public String namespace() {
         return kind == Kind.MOD ? value : namespaceOf(value);
     }

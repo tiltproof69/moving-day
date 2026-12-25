@@ -30,18 +30,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Loader-independent event handlers. Each loader subscribes to its own events and calls these. Chunk handlers only
- * record positions; everything else runs on the server thread.
- */
 public final class CommonEvents {
-    /** Language is known only after the client reports its options (R2 A8): wait 40 ticks after login. */
     public static final int LOGIN_DELAY_TICKS = 40;
 
-    /**
-     * A client that is still busy when it joins (first start, a big pack) can report its options seconds later. While
-     * the language still reads as the default "en_us", keep checking once a second until this many ticks after login.
-     */
     public static final int LANGUAGE_WAIT_TICKS = 200;
 
     private CommonEvents() {
@@ -75,7 +66,6 @@ public final class CommonEvents {
         }
     }
 
-    /** After the final (flushing) save: confirm opened parcels, close files. */
     public static void serverStopped(MinecraftServer server) {
         ServerState st = ServerState.maybe();
         if (st != null) {
@@ -106,7 +96,6 @@ public final class CommonEvents {
         return false;
     }
 
-    /** A world save happened. {@code flushed}: the loader knows the writes reached the disk. */
     public static void worldSaved(MinecraftServer server, boolean flushed) {
         ServerState st = ServerState.maybe();
         if (st != null) {
@@ -197,7 +186,6 @@ public final class CommonEvents {
         }
     }
 
-    /** Drop watch + parcel guard (R2 A15). */
     public static void entityJoined(Entity entity) {
         DropWatch.onEntityJoin(entity);
         if (entity instanceof ItemEntity item && Parcels.isParcel(item.getItem())) {
@@ -206,10 +194,6 @@ public final class CommonEvents {
         }
     }
 
-    /**
-     * Right-click with an item (in the air or on a block). Parcels open instead of being used or placed; returns
-     * true if the vanilla action must be cancelled.
-     */
     public static boolean useItem(ServerPlayer player, InteractionHand hand) {
         ServerState st = ServerState.maybe();
         if (st == null) {
@@ -225,7 +209,6 @@ public final class CommonEvents {
         return false;
     }
 
-    /** Right-click on a block. Returns true to cancel (parcel in hand). */
     public static boolean useBlock(ServerPlayer player, InteractionHand hand, BlockPos pos) {
         ServerState st = ServerState.maybe();
         if (st == null) {
@@ -235,7 +218,7 @@ public final class CommonEvents {
             return useItem(player, hand);
         }
         st.warnings.block(st, player, player.getLevel().getBlockState(pos));
-        st.warnings.item(st, player, player.getItemInHand(hand)); // placing a leaving block (rate-limited together)
+        st.warnings.item(st, player, player.getItemInHand(hand));
         return false;
     }
 
@@ -253,7 +236,6 @@ public final class CommonEvents {
         }
     }
 
-    /** Opens the parcel in {@code slot}; replies to the player. Returns true on success. */
     public static boolean unpackSlot(ServerState st, ServerPlayer player, int slot, boolean actionBar) {
         st.assertServerThread();
         Translations t = Texts.lang(player);

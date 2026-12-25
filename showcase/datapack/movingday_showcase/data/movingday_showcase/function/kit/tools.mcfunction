@@ -1,4 +1,3 @@
-# Kit "tools": fills the container at (x, -60, z), one slot per line.
 $item replace block $(x) -60 $(z) container.0 with minecraft:diamond_pickaxe[enchantments={levels:{"minecraft:efficiency":5,"minecraft:unbreaking":3}}] 1
 $item replace block $(x) -60 $(z) container.1 with minecraft:diamond_axe 1
 $item replace block $(x) -60 $(z) container.2 with minecraft:iron_shovel 1

@@ -5,10 +5,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/**
- * Runs {@link RemotePlanFetcher} on one background daemon thread: once at start, then every {@code refreshHours}.
- * Results are handed to {@code onResult}, which must move them to the server thread itself (no world access here).
- */
 public final class RemotePlanService implements AutoCloseable {
     private final ScheduledExecutorService executor;
 
@@ -30,7 +26,6 @@ public final class RemotePlanService implements AutoCloseable {
         }, 0, Math.max(1, refreshHours), TimeUnit.HOURS);
     }
 
-    /** Fetch now (e.g. {@code /movingday plan reload}). */
     public void refreshNow(RemotePlanFetcher fetcher, String url, Consumer<RemotePlanFetcher.Outcome> onResult) {
         executor.execute(() -> onResult.accept(fetcher.fetch(url)));
     }

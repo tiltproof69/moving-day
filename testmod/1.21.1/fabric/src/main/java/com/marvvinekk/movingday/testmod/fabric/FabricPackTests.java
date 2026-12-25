@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/** SPEC 8 packing tests on Fabric (bodies in {@link PackTests}). */
 public final class FabricPackTests implements FabricGameTest {
 
     @GameTest(template = "movingday_testmod:empty")

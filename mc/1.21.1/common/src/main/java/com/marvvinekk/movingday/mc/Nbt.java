@@ -14,12 +14,10 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 
-/** NBT helpers that do not depend on {@code CompoundTag}'s hash order. */
 public final class Nbt {
     private Nbt() {
     }
 
-    /** Deterministic text form: compound keys sorted, recursively. Used for stack keys and hashes. */
     public static String canonical(Tag tag) {
         StringBuilder sb = new StringBuilder();
         append(sb, tag);
@@ -67,7 +65,6 @@ public final class Nbt {
         return NbtIo.read(new DataInputStream(new ByteArrayInputStream(data)), NbtAccounter.unlimitedHeap());
     }
 
-    /** Serialized size in bytes (network/storage budgets). */
     public static int size(CompoundTag tag) {
         return toBytes(tag).length;
     }

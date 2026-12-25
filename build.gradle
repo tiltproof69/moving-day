@@ -1,11 +1,3 @@
-// Root orchestration build.
-//
-//   ./gradlew buildAll   -> core tests + every mc/<version> build (each with its own wrapper and JDK 25 daemon),
-//                           then copies the release jars into build/dist/
-//   ./gradlew build_1.21.1 (etc.) -> a single version
-//
-// A version folder takes part as soon as it contains a settings.gradle.
-
 import org.gradle.internal.os.OperatingSystem
 
 def mcBuilds = (file('mc').listFiles() ?: [] as File[])

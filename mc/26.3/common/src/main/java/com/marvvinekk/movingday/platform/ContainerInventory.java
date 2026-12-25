@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-/** Fallback for block entities that implement vanilla {@link Container} (every slot, no side rules). */
 public final class ContainerInventory implements BlockInventory {
     private final Container container;
 

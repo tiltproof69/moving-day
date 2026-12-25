@@ -21,7 +21,6 @@ plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
-// Folder name matches the project name so IntelliJ does not complain (IDEA-317606).
 rootProject.name = '1.20.1'
 includeBuild('build-logic')
 include('common')

@@ -17,9 +17,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -33,14 +30,7 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/**
- * Commands for the crash harness (tools/crash-harness), run over RCON on a dev server with the testmod:
- * {@code /mdtest populate <n>} builds a field of filled leaving blocks in force-loaded chunks;
- * {@code /mdtest count} prints the item multiset of that field (crates, parcels resolved, block contents, item
- * entities) so totals can be compared across kills and restarts.
- */
 public final class TestmodCommands {
-    /** Field origin on a default flat world (air starts at y = -60). */
     public static final BlockPos ORIGIN = new BlockPos(0, -60, 0);
     public static final int SPACING = 3;
     public static final int ROW = 24;
@@ -72,8 +62,6 @@ public final class TestmodCommands {
         ServerLevel level = s.getServer().overworld();
         Random rnd = new Random(42);
         List<BlockPos> field = field(n);
-        // once per chunk: setChunkForced calls setDirty(changed), so repeating it for a forced chunk clears the
-        // dirty flag and the forced-chunk list would never be saved
         java.util.Set<Long> chunks = new java.util.LinkedHashSet<>();
         for (BlockPos p : field) {
             chunks.add(ChunkPos.asLong(p.getX() >> 4, p.getZ() >> 4));
@@ -121,7 +109,7 @@ public final class TestmodCommands {
         ServerLevel level = s.getServer().overworld();
         RegistryAccess reg = level.registryAccess();
         Map<String, Long> counts = new TreeMap<>();
-        int[] stats = new int[4]; // leaving blocks, crates, unreadable parcels, unloaded chunks
+        int[] stats = new int[4];
         for (long chunk : level.getForcedChunks()) {
             LevelChunk c = level.getChunkSource().getChunkNow(ChunkPos.getX(chunk), ChunkPos.getZ(chunk));
             if (c == null) {
@@ -173,7 +161,6 @@ public final class TestmodCommands {
         return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
-    /** Counts a stack: parcels are resolved, block items and containers are opened recursively. */
     private static void add(ServerState st, Map<String, Long> counts, int[] stats, ItemStack stack,
                             RegistryAccess reg, int depth) {
         if (stack.isEmpty() || depth > 8) {
@@ -190,13 +177,11 @@ public final class TestmodCommands {
             return;
         }
         counts.merge(Stacks.id(stack) + componentsKey(stack), (long) stack.getCount(), Long::sum);
-        // 1.19.2: shulker boxes and block items picked with their data keep their items in BlockEntityTag.Items.
         for (ItemStack inner : NestedItems.stacks(NestedItems.containerList(stack))) {
             add(st, counts, stats, inner, reg, depth + 1);
         }
     }
 
-    /** Distinguishes stacks by their user-visible data (gadget charge, blob size), not by container contents. */
     private static String componentsKey(ItemStack stack) {
         StringBuilder k = new StringBuilder();
         if (TestmodContent.hasCharge(stack) && stack.is(TestmodContent.gadget)) {

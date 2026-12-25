@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Merge, edits, index (specificity), validator, versions. */
 class PlanLogicTest {
     static Plan read(String json, String source) {
         PlanReader.Result r = PlanReader.read(json, source);
@@ -122,7 +121,6 @@ class PlanLogicTest {
         assertTrue(k.contains("movingday.plan.problem.unknown_tag"));
         assertTrue(k.contains("movingday.plan.problem.unknown_block"));
         assertTrue(r.hasErrors());
-        // duplicate dropped; invalid swaps became parcel; the valid swap stays.
         List<LeavingEntry> eff = r.effectivePlan().leaving();
         assertEquals(7, eff.size());
         assertSame(ItemAction.PARCEL, eff.get(2).items());

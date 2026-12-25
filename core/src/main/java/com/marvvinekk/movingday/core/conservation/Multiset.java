@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Item multiset: canonical stack key (item id + full data, produced by the Minecraft layer) → total count.
- * Counts are longs so storage blocks holding millions of items cannot overflow.
- */
 public final class Multiset {
     private final TreeMap<String, Long> counts = new TreeMap<>();
 
@@ -59,7 +55,6 @@ public final class Multiset {
         return m;
     }
 
-    /** {@code this - other} for keys where this has more (never negative). */
     public Multiset minusPositive(Multiset other) {
         Multiset out = new Multiset();
         counts.forEach((k, c) -> {
@@ -71,14 +66,12 @@ public final class Multiset {
         return out;
     }
 
-    /** Order-independent SHA-256 of the contents (journal hashes S, E, R). */
     public String hash() {
         StringBuilder sb = new StringBuilder();
         counts.forEach((k, c) -> sb.append(k).append('\u0000').append(c).append('\n'));
         return Hashing.sha256(sb.toString());
     }
 
-    /** Keys sorted by count, largest first (report "top items"). */
     public List<Map.Entry<String, Long>> top(int n) {
         List<Map.Entry<String, Long>> list = new ArrayList<>(counts.entrySet());
         list.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));

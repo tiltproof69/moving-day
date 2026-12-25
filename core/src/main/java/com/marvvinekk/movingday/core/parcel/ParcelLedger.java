@@ -17,18 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * The parcel ledger: {@code <world>/movingday/parcels/ledger.jsonl} (SPEC 4.6, R2 A2).
- *
- * <p>Every parcel gets a SEALED record <em>before</em> its item exists. Unpacking is two-phase: OPENING is
- * written (and forced to disk) before the original item is given back; OPENED is written only after the next
- * successful world save. On startup any OPENING entry reverts to SEALED, because the world on disk may not
- * contain the unpack. OPENED parcels refuse to open again (creative copies of the same parcel).
- *
- * <p>The ledger is Moving Day's own file, not SavedData, so it is durable before the world can reference a parcel.
- */
 public final class ParcelLedger implements Closeable {
-    /** Current view of one parcel. */
     public record Entry(UUID uuid, ParcelState state, String itemId, int count, String batch, String sha256,
                         boolean external, Instant created, Instant changed) {
         Entry withState(ParcelState s, Instant at) {
@@ -52,7 +41,6 @@ public final class ParcelLedger implements Closeable {
         this.skippedRecords = skipped;
     }
 
-    /** Opens (or creates) the ledger and reverts OPENING entries to SEALED. */
     public static ParcelLedger open(Path file) throws IOException {
         AppendOnlyLog.ReadResult read = AppendOnlyLog.read(file);
         Map<UUID, Entry> state = new LinkedHashMap<>();
@@ -92,7 +80,7 @@ public final class ParcelLedger implements Closeable {
         Entry existing = state.get(uuid);
         if (existing == null) {
             if (s != ParcelState.SEALED || !(r.get("id") instanceof String)) {
-                return false; // first record of a parcel must be its full SEALED record
+                return false;
             }
             int count = r.get("count") instanceof Long ? ((Long) r.get("count")).intValue() : 0;
             state.put(uuid, new Entry(uuid, s, (String) r.get("id"), count,
@@ -105,7 +93,6 @@ public final class ParcelLedger implements Closeable {
         return true;
     }
 
-    /** Records a new parcel. Must return before the parcel item is created. */
     public synchronized Entry seal(UUID uuid, String itemId, int count, String batch, String sha256, boolean external)
             throws IOException {
         if (entries.containsKey(uuid)) {
@@ -135,7 +122,6 @@ public final class ParcelLedger implements Closeable {
         }
     }
 
-    /** Phase 1 of unpack: SEALED → OPENING, forced to disk. Returns false (nothing written) if not SEALED. */
     public synchronized boolean beginOpen(UUID uuid) throws IOException {
         if (canOpen(uuid) != OpenCheck.OK) {
             return false;
@@ -145,7 +131,6 @@ public final class ParcelLedger implements Closeable {
         return true;
     }
 
-    /** Decode or give-back failed after {@link #beginOpen}: back to SEALED. */
     public synchronized void abortOpen(UUID uuid, String reason) throws IOException {
         Entry e = entries.get(uuid);
         if (e != null && e.state() == ParcelState.OPENING) {
@@ -154,20 +139,14 @@ public final class ParcelLedger implements Closeable {
         pendingOpened.remove(uuid);
     }
 
-    /** Parcels opened since the ledger was opened and not yet confirmed. */
     public synchronized Set<UUID> pending() {
         return Set.copyOf(pendingOpened);
     }
 
-    /** Phase 2: call after a successful world save. Marks every pending OPENING parcel OPENED. */
     public synchronized int confirmAfterSave() throws IOException {
         return confirm(new ArrayList<>(pendingOpened));
     }
 
-    /**
-     * Phase 2 for a subset: those that were already pending when an earlier save started (the Minecraft layer waits
-     * for one more save, because autosaves hand chunks to an asynchronous writer).
-     */
     public synchronized int confirm(Collection<UUID> uuids) throws IOException {
         int n = 0;
         for (UUID u : uuids) {
@@ -184,7 +163,6 @@ public final class ParcelLedger implements Closeable {
         return n;
     }
 
-    /** Op override: an OPENED parcel may be opened again (e.g. the original was lost). */
     public synchronized boolean reseal(UUID uuid, String reason) throws IOException {
         Entry e = entries.get(uuid);
         if (e == null || e.state() == ParcelState.SEALED) {
@@ -209,7 +187,6 @@ public final class ParcelLedger implements Closeable {
         return Collections.unmodifiableList(new ArrayList<>(entries.values()));
     }
 
-    /** OPENED entries older than {@code age}: candidates for manual cleanup ({@code parcel gc}). Never deletes. */
     public synchronized List<Entry> openedOlderThan(Duration age, Instant now) {
         List<Entry> out = new ArrayList<>();
         for (Entry e : entries.values()) {
@@ -224,7 +201,6 @@ public final class ParcelLedger implements Closeable {
         return revertedAtStartup;
     }
 
-    /** Records that could not be used (corrupt line, torn tail, orphan state change). */
     public int skippedRecords() {
         return skippedRecords;
     }

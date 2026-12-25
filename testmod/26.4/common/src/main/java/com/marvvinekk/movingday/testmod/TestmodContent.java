@@ -18,11 +18,6 @@ import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-/**
- * Content of the "leaving" test mod (SPEC 7.1). Each loader calls the register methods in registry order
- * (data components, blocks, items, block entity types) and exposes the machine and shared blocks through its
- * item interface.
- */
 public final class TestmodContent {
     public static final String MOD_ID = "movingday_testmod";
 
@@ -87,7 +82,6 @@ public final class TestmodContent {
         registry.accept(id(name), new BlockItem(block, itemProps(name).useBlockDescriptionPrefix()));
     }
 
-    /** The {@code BlockEntityType} constructor is public on NeoForge only; Fabric uses its builder. */
     public interface TypeFactory {
         <T extends BlockEntity> BlockEntityType<T> create(BiFunction<BlockPos, BlockState, T> factory, Block... blocks);
     }

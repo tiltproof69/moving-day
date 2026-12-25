@@ -2,7 +2,6 @@ package com.marvvinekk.movingday.core.parcel;
 
 import java.util.Locale;
 
-/** Ledger states (SPEC 4.6). Only SEALED parcels may be opened. */
 public enum ParcelState {
     SEALED, OPENING, OPENED;
 

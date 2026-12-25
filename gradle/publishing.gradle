@@ -1,19 +1,3 @@
-// Publishing for one loader project (P8), applied by every mc/<version>/build-logic movingday-loader convention.
-// Plugin: me.modmuss50.mod-publish-plugin (declared "apply false" in each mc/<version>/build.gradle).
-//
-// SAFE BY DEFAULT: every publish task is a dry run (files and metadata are written to build/publishMods/, nothing
-// is uploaded) unless the build is started with -Pmovingday.publish=true. Tokens and project ids only come from
-// environment variables (CURSEFORGE_TOKEN, MODRINTH_TOKEN, CURSEFORGE_PROJECT_ID, MODRINTH_PROJECT_ID, GITHUB_TOKEN);
-// nothing secret lives in the repository.
-//
-//   ./gradlew :fabric:publishMods                         dry run of CurseForge + Modrinth for that jar
-//   ./gradlew :fabric:publishMods -Pmovingday.githubRelease=<dir with all release jars>
-//                                                         also a dry run of the single GitHub release (one build only)
-//
-// GitHub: the plugin creates one release per Gradle project, and every Minecraft version here is its own build, so
-// the GitHub platform is only added where -Pmovingday.githubRelease is given (publish.yml does that for one build,
-// after collecting every jar into that directory).
-
 apply plugin: 'me.modmuss50.mod-publish-plugin'
 
 def loaderNames = [forge: 'Forge', neoforge: 'NeoForge', fabric: 'Fabric']
@@ -21,13 +5,11 @@ def loaderName = loaderNames[project.name] ?: project.name
 def modVersion = project.version.toString()
 def releaseJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-${modVersion}.jar")
 
-// The least stable of the mod's own channel (from its version) and the loader's (<loader>_release_type).
 def channel = modVersion.contains('alpha') ? 'alpha' : modVersion.contains('beta') ? 'beta' : 'release'
 def loaderChannel = project.findProperty('release_type') ?: 'release'
 def order = [alpha: 0, beta: 1, release: 2]
 def effective = order[loaderChannel] < order[channel] ? loaderChannel : channel
 
-// Changelog: the "## [<version>]" section of CHANGELOG.md at the repository root.
 def changelogText = providers.provider {
     def file = new File(repoRoot as File, 'CHANGELOG.md')
     if (!file.exists()) {
@@ -43,7 +25,6 @@ def changelogText = providers.provider {
     (end < 0 ? rest : rest.take(end)).join('\n').trim()
 }
 
-// Game versions the file is offered for: publish_minecraft_versions (comma separated), else the build's own version.
 def gameVersions = (project.findProperty('publish_minecraft_versions') ?: minecraft_version).toString().split(',').collect { it.trim() }
 
 def publishForReal = providers.gradleProperty('movingday.publish').map { it == 'true' }.orElse(false)
@@ -53,7 +34,6 @@ publishMods {
     dryRun = publishForReal.map { !it }
     file = releaseJar
     version = modVersion
-    // Same pattern as the Hammers files: <mod>-<version>-<minecraft>-<loader>.jar
     displayName = "${mod_id}-${modVersion}-${minecraft_version}-${project.name}.jar"
     changelog = changelogText
     type = effective == 'alpha' ? ALPHA : effective == 'beta' ? BETA : STABLE
@@ -61,14 +41,11 @@ publishMods {
 
     curseforge {
         accessToken = env('CURSEFORGE_TOKEN')
-        // Placeholder for dry runs; the real id comes from the CURSEFORGE_PROJECT_ID secret.
         projectId = env('CURSEFORGE_PROJECT_ID').orElse('0')
         minecraftVersions.addAll(gameVersions)
         javaVersions.add(JavaVersion.toVersion(java_version))
-        // CurseForge environment: Client & Server (the mod runs on dedicated and integrated servers).
         client = true
         server = true
-        // The Fabric jars need Fabric API; Forge and NeoForge need nothing besides the loader.
         if (project.name == 'fabric') {
             requires('fabric-api')
         }
@@ -78,7 +55,6 @@ publishMods {
         accessToken = env('MODRINTH_TOKEN')
         projectId = env('MODRINTH_PROJECT_ID').orElse('placeholder')
         minecraftVersions.addAll(gameVersions)
-        // Server required, client optional (vanilla clients can join).
         environment = SERVER_ONLY_CLIENT_OPTIONAL
         if (project.name == 'fabric') {
             requires('fabric-api')
@@ -89,12 +65,10 @@ publishMods {
     if (githubDir.isPresent()) {
         github {
             accessToken = env('GITHUB_TOKEN')
-            // The repository the workflow runs in (set by GitHub Actions), so a renamed or moved repository still works.
             repository = env('GITHUB_REPOSITORY').orElse('tiltproof69/moving-day')
             commitish = env('GITHUB_SHA').orElse('main')
             tagName = env('GITHUB_REF_NAME').orElse("v${modVersion}")
             displayName = "${mod_name} ${modVersion}"
-            // Every release jar of every version, collected by publish.yml (this build's own jar is "file").
             additionalFiles.from(fileTree(githubDir.get()) {
                 include 'movingday-forge-*.jar', 'movingday-neoforge-*.jar', 'movingday-fabric-*.jar'
                 exclude '*-sources.jar'
@@ -104,12 +78,10 @@ publishMods {
     }
 }
 
-// The release jar must exist (Forge: reobfJar, Fabric 1.20.1/1.21.1: remapJar, others: jar) before publishing.
 tasks.matching { it.name in ['publishCurseforge', 'publishModrinth', 'publishGithub'] }.configureEach {
     dependsOn('assemble')
 }
 
-// Prints what the publish tasks would send, read back from the plugin's configuration (dry runs do not log it).
 tasks.register('publishInfo') {
     group = 'publishing'
     description = 'Shows the release type, loaders, game versions and environments of each publish target.'

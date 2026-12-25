@@ -24,10 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/**
- * Throttled pack job (SPEC 4.5 "Throttling"): one work unit = one chunk listed or one block packed. Chunks that
- * are not loaded any more are skipped (never force-loaded); the world is saved every 256 blocks and at the end.
- */
 public final class PackJob implements JobScheduler.Job {
     public enum Kind {
         HERE, LOADED, AUTO
@@ -58,7 +54,6 @@ public final class PackJob implements JobScheduler.Job {
         this.planHash = Hashing.sha256(PlanWriter.toText(st.plans.effective()));
     }
 
-    /** {@code pack here}: chunks overlapping the cube of {@code radius} around {@code center}. */
     public static PackJob here(ServerState st, Batch batch, ServerLevel level, BlockPos center, int radius) {
         PackJob job = new PackJob(st, batch, Kind.HERE, p -> Math.abs(p.getX() - center.getX()) <= radius
                 && Math.abs(p.getY() - center.getY()) <= radius && Math.abs(p.getZ() - center.getZ()) <= radius);
@@ -70,7 +65,6 @@ public final class PackJob implements JobScheduler.Job {
         return job;
     }
 
-    /** {@code pack loaded}: every chunk loaded right now, in every dimension. */
     public static PackJob loaded(ServerState st, Batch batch) {
         PackJob job = new PackJob(st, batch, Kind.LOADED, p -> true);
         for (ServerLevel l : st.server.getAllLevels()) {
@@ -81,7 +75,6 @@ public final class PackJob implements JobScheduler.Job {
         return job;
     }
 
-    /** Auto mode: chunks queued by chunk-load events. */
     public static PackJob auto(ServerState st, Batch batch) {
         return new PackJob(st, batch, Kind.AUTO, p -> true);
     }

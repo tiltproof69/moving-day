@@ -5,12 +5,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Merges the local plan with a remote plan (SPEC 4.2). Remote {@code leaving} entries are added unless the local
- * plan has an entry with the same match (local wins). Only {@code leaving}, {@code pack} and {@code notice} are
- * taken from the remote plan, and pack/notice only when the local plan has none: a remote file can never switch
- * on auto mode, change reminders or point to another remote URL.
- */
 public final class PlanMerger {
     private PlanMerger() {
     }

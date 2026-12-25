@@ -144,7 +144,6 @@ class ReportAndTranslationsTest {
         }
     }
 
-    /** Every translation key used in core code exists in en_us. */
     @Test
     void allKeysUsedInCoreExist() throws Exception {
         Map<String, Object> en = lang("en_us");

@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A block with a block entity and nothing else. */
 public class SimpleEntityBlock extends BaseEntityBlock {
     private final BiFunction<BlockPos, BlockState, BlockEntity> factory;
 

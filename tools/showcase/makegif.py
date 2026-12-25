@@ -2,7 +2,6 @@ import sys, glob, os
 from PIL import Image
 d, out, width = sys.argv[1], sys.argv[2], int(sys.argv[3])
 fs = sorted(glob.glob(os.path.join(d, 'f*.png')))
-# (start, end, step, frame_ms): speed up the clicking, real time for the swap, hold the result.
 segments = [(0, 16, 4, 250), (16, 188, 4, 100), (188, 216, 2, 150), (240, 241, 1, 3000)]
 frames, durs = [], []
 for a, b, step, ms in segments:

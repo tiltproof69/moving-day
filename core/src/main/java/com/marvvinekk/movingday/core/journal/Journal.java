@@ -16,11 +16,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Batch journal: {@code <world>/movingday/journal/<batchId>.jsonl} (SPEC 4.7). One record per step, forced to disk.
- * The journal is a <b>record, never replayed</b>: the world on disk is the only source of truth. Unfinished
- * batches are reconciled against the world ({@link Reconciler}) and reported; nothing is re-executed.
- */
 public final class Journal implements Closeable {
     public static final String TYPE_START = "batch-start";
     public static final String TYPE_BLOCK = "block";
@@ -38,7 +33,6 @@ public final class Journal implements Closeable {
         this.log = log;
     }
 
-    /** New batch id, e.g. {@code 20261213-021500-7f3a} (UTC time + random suffix). */
     public static String newBatchId(Instant now) {
         return ID_TIME.format(now) + "-" + String.format(Locale.ROOT, "%04x", ThreadLocalRandom.current().nextInt(0x10000));
     }
@@ -47,7 +41,6 @@ public final class Journal implements Closeable {
         return dir.resolve(batchId + ".jsonl");
     }
 
-    /** Starts a batch: creates the file and writes the start record. */
     public static Journal start(Path dir, String batchId, String scope, String actor, Map<String, Object> extra)
             throws IOException {
         AppendOnlyLog log = AppendOnlyLog.open(fileFor(dir, batchId));
@@ -65,7 +58,6 @@ public final class Journal implements Closeable {
         return batchId;
     }
 
-    /** Appends a step record ({@code type} is required) and forces it to disk. */
     public void record(Map<String, Object> rec) throws IOException {
         if (!(rec.get("type") instanceof String)) {
             throw new IllegalArgumentException("record needs a type");
@@ -84,7 +76,6 @@ public final class Journal implements Closeable {
         log.close();
     }
 
-    /** A journal file as read back from disk. */
     public record Batch(String batchId, Path file, List<Map<String, Object>> records, boolean finished,
                         int unreadable) {
         public List<Map<String, Object>> blocks() {
@@ -125,7 +116,6 @@ public final class Journal implements Closeable {
         return new Batch(id, file, r.records, finished, r.corruptLines + r.tornTail);
     }
 
-    /** All batches in the folder, oldest first (ids sort by time). */
     public static List<Batch> readAll(Path dir) throws IOException {
         List<Batch> out = new ArrayList<>();
         if (!Files.isDirectory(dir)) {

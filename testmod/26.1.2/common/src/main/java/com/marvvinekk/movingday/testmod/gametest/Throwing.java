@@ -2,7 +2,6 @@ package com.marvvinekk.movingday.testmod.gametest;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/** Lets test bodies throw checked exceptions. */
 public final class Throwing {
     public interface Body {
         void run(GameTestHelper helper) throws Exception;

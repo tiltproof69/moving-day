@@ -44,7 +44,6 @@ public class TestChestBlockEntity extends BaseContainerBlockEntity {
         return ChestMenu.threeRows(containerId, inventory, this);
     }
 
-    /** Puts a stack in a slot without the vanilla size clamp (oversized stacks for count-splitting tests). */
     public void forceItem(int slot, ItemStack stack) {
         items.set(slot, stack);
         setChanged();
@@ -68,7 +67,6 @@ public class TestChestBlockEntity extends BaseContainerBlockEntity {
         ContainerHelper.saveAllItems(output, items);
     }
 
-    /** Dropper chests spill a stick on every real removal (not on chunk unload, where the block is still there). */
     @Override
     public void setRemoved() {
         super.setRemoved();

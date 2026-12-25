@@ -21,9 +21,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * One pack operation (SPEC 3 "Batch"): id, journal, per-batch handler dedupe, running totals for the report.
- */
 public final class Batch implements AutoCloseable {
     public final ServerState st;
     public final String id;
@@ -38,7 +35,6 @@ public final class Batch implements AutoCloseable {
     private Journal journal;
     private final long planRevision;
     private final Set<Object> handlers = Collections.newSetFromMap(new IdentityHashMap<>());
-    /** Crates of non-block-entity blocks, one open crate per chunk (SPEC 4.5). */
     final Map<Long, BlockPos> plainCrates = new HashMap<>();
 
     long itemsPacked;
@@ -69,7 +65,6 @@ public final class Batch implements AutoCloseable {
         this.planRevision = st.plans.revision();
     }
 
-    /** True the first time a handler instance is seen in this batch (R2 A1 step 0). */
     boolean firstUse(Object handler) {
         return handlers.add(handler);
     }
@@ -104,7 +99,6 @@ public final class Batch implements AutoCloseable {
                 partial, itemParcels, itemSwaps, 0, conservationOk, top, places, keptInBlocks);
     }
 
-    /** Writes the end record (with the summary) and closes the journal. */
     public BatchSummary finish() {
         BatchSummary s = summary(Instant.now());
         try {

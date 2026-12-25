@@ -12,12 +12,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 
-/**
- * Crash-safe whole-file writes: write a temp file in the same folder → {@code force(true)} → atomic rename.
- * After a crash the target holds either the complete old content or the complete new content, never a mix.
- */
 public final class AtomicFiles {
-    /** Marker in temp file names; {@link #cleanupTemps} removes leftovers after a crash. */
     public static final String TEMP_MARKER = ".mdtmp-";
 
     private AtomicFiles() {
@@ -27,10 +22,6 @@ public final class AtomicFiles {
         write(target, content.getBytes(StandardCharsets.UTF_8), keepBackup);
     }
 
-    /**
-     * Replaces {@code target} atomically. With {@code keepBackup} the previous content (if any) is first copied,
-     * also atomically, to {@code <target>.bak}.
-     */
     public static void write(Path target, byte[] data, boolean keepBackup) throws IOException {
         Path dir = target.toAbsolutePath().getParent();
         Files.createDirectories(dir);
@@ -63,16 +54,13 @@ public final class AtomicFiles {
         }
     }
 
-    /** Makes the rename itself durable where the OS allows it (POSIX). Silently skipped on Windows. */
     static void fsyncDirectory(Path dir) {
         try (FileChannel ch = FileChannel.open(dir, StandardOpenOption.READ)) {
             ch.force(true);
         } catch (IOException | UnsupportedOperationException ignored) {
-            // Windows cannot open directories as channels; NTFS rename is journaled.
         }
     }
 
-    /** Deletes temp files left by a crash in {@code dir}. Returns how many were removed. */
     public static int cleanupTemps(Path dir) throws IOException {
         if (!Files.isDirectory(dir)) {
             return 0;

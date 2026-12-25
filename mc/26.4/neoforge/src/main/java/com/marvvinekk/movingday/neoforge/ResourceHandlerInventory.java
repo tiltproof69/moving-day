@@ -8,17 +8,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-/**
- * NeoForge 26.x {@code ResourceHandler<ItemResource>} (R2 A1 step 2). Extraction runs inside one root
- * {@link Transaction}: commit applies it, closing without commit restores the handler exactly, so rollback never
- * leaves leftovers.
- *
- * <p>The side-less handler ({@code primary}) is what the block shows as a whole: it gives the identity and every
- * snapshot, so conservation compares against all of its contents. Some mods (Mekanism) make that handler
- * read-only and only let items out through a side. When the primary handler still holds items after extracting
- * from it, the side handlers are tried as well, in the same transaction: every handler's journal joins it, so one
- * close still reverts all of them.
- */
 final class ResourceHandlerInventory implements BlockInventory {
     private final ResourceHandler<ItemResource> primary;
     private final List<ResourceHandler<ItemResource>> sides;
@@ -83,7 +72,6 @@ final class ResourceHandlerInventory implements BlockInventory {
         return null;
     }
 
-    /** Same slot first, then anywhere. */
     private static ItemStack putBack(ResourceHandler<ItemResource> h, int slot, ItemResource r) {
         try (Transaction tx = Transaction.openRoot()) {
             if ((slot < h.size() && h.insert(slot, r, 1, tx) == 1) || h.insert(r, 1, tx) == 1) {

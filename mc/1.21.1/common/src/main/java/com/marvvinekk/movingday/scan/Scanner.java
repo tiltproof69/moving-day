@@ -34,7 +34,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 
-/** Read-only scans (SPEC 4.4). Never changes the world. */
 public final class Scanner {
     private final ServerState st;
     private final PlanIndex index;
@@ -52,8 +51,6 @@ public final class Scanner {
                 registries, true);
     }
 
-    // --- inventories -------------------------------------------------------------------------------------------
-
     public void scanPlayer(ServerPlayer player) {
         String dim = player.level().dimension().location().toString();
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -66,7 +63,6 @@ public final class Scanner {
         report.swaps = dry.swaps;
     }
 
-    /** Counts one stack and everything nested in it. */
     private void scanStack(ItemStack stack, String dim, BlockPos where, int depth, String insideOf) {
         if (stack.isEmpty() || Parcels.isParcel(stack)) {
             return;
@@ -81,7 +77,7 @@ public final class Scanner {
                 report.cannot("item_storage", Parcels.name(stack) + " ← " + insideOf, dim, where);
             }
             if (e.effectiveItems() == ItemAction.PARCEL || e.effectiveItems() == ItemAction.SWAP) {
-                return; // contents travel inside the parcel
+                return;
             }
         }
         for (String data : Leaving.leavingData(index, stack)) {
@@ -115,9 +111,6 @@ public final class Scanner {
         }
     }
 
-    // --- areas -------------------------------------------------------------------------------------------------
-
-    /** Positions in a loaded chunk that a pack job must visit: block entities and leaving plain blocks. */
     public static void candidates(ServerState st, LevelChunk chunk, Predicate<BlockPos> inArea, boolean plain,
                                   Map<BlockState, Boolean> cache, Consumer<BlockPos> out) {
         PlanIndex index = st.plans.index();

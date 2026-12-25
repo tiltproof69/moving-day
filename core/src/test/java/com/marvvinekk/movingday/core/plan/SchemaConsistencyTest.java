@@ -15,7 +15,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-/** schema/plan.schema.json (for editors) and PlanReader (what the mod enforces) must agree. */
 class SchemaConsistencyTest {
     @SuppressWarnings("unchecked")
     static Map<String, Object> schema() throws Exception {

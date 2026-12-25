@@ -15,7 +15,6 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(TestmodContent.MOD_ID)
 public final class TestmodNeoForge {
-    /** One cached wrapper for every part of the shared multiblock. */
     private static final IItemHandler SHARED_HANDLER = new InvWrapper(SharedBlockEntity.SHARED);
 
     public TestmodNeoForge(IEventBus modBus) {
@@ -33,7 +32,6 @@ public final class TestmodNeoForge {
     }
 
     private static void onCapabilities(RegisterCapabilitiesEvent event) {
-        // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TestmodContent.machineType,
                 (be, side) -> side == null ? readOnly(machine(be)) : machine(be));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, TestmodContent.sharedType, (be, side) -> SHARED_HANDLER);

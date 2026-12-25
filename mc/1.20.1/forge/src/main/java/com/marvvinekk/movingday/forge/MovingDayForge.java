@@ -24,14 +24,12 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.fml.common.Mod;
 
-/** Forge 1.20.1 entry point: wires Forge events to {@link CommonEvents}. Registers nothing in registries. */
 @Mod(MovingDayCore.MOD_ID)
 public final class MovingDayForge {
     public MovingDayForge() {
         MovingDay.init(new ForgePlatform());
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener((RegisterCommandsEvent e) -> MovingDayCommands.register(e.getDispatcher()));
-        // AboutToStart runs before loadLevel(), so the load events of spawn and force-loaded chunks are seen.
         bus.addListener((ServerAboutToStartEvent e) -> CommonEvents.serverStarting(e.getServer()));
         bus.addListener((ServerStartedEvent e) -> CommonEvents.serverStarted(e.getServer()));
         bus.addListener((ServerStoppingEvent e) -> CommonEvents.serverStopping(e.getServer()));
@@ -42,7 +40,6 @@ public final class MovingDayForge {
             }
         });
         bus.addListener((LevelEvent.Save e) -> {
-            // fired after the level's chunks were handed to the writer; once per level, react to the overworld
             if (e.getLevel() instanceof ServerLevel l && l.dimension() == Level.OVERWORLD) {
                 CommonEvents.worldSaved(l.getServer(), false);
             }

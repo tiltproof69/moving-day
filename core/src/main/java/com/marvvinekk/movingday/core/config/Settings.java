@@ -14,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** {@code config/movingday/settings.json} (SPEC 4.10). Out-of-range values are clamped and reported. */
 public record Settings(int playerRadius, int maxRadius, int tickBudgetMs, int maxBlocksPerTick, double minTps,
                        String parcelBaseItem, int parcelInlineLimitBytes, int reminderCooldownMinutes,
                        boolean allowPlayerHere, boolean simulateBreakEvent, boolean requireBackupConfirm,
@@ -44,7 +43,6 @@ public record Settings(int playerRadius, int maxRadius, int tickBudgetMs, int ma
         return o;
     }
 
-    /** Loads the file, or writes the defaults if it does not exist. */
     public static Result loadOrCreate(Path file) throws IOException {
         if (!Files.exists(file)) {
             AtomicFiles.writeString(file, Json.writePretty(DEFAULTS.toJson()), false);

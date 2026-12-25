@@ -10,10 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * A machine: slot 0 input, slot 1 output, slot 2 "catalyst" that the loader item interface can insert into but
- * never extract from (SPEC 7.1). The block entity itself is not a {@code Container}.
- */
 public class MachineBlockEntity extends BlockEntity {
     public static final int LOCKED_SLOT = 2;
 
@@ -25,10 +21,8 @@ public class MachineBlockEntity extends BlockEntity {
         }
     };
 
-    /** Set by the loaders whose item interface uses transactions. */
     public static BooleanSupplier transactionOpen = () -> false;
 
-    /** Like Sophisticated Storage on 26.x: the saved data keeps the old items until the transaction is committed. */
     public boolean savesLate;
     private NonNullList<ItemStack> lastSaved = NonNullList.withSize(3, ItemStack.EMPTY);
 

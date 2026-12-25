@@ -25,22 +25,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Fetches the opt-in remote plan (SPEC 4.2): plain HTTPS GET, {@code User-Agent: MovingDay/<version>}, no cookies,
- * no identifiers, at most {@value #MAX_BYTES} bytes, {@link #TIMEOUT} per request. A valid response replaces
- * {@code remote-cache.json}; on any failure the cached copy (same URL only) is returned instead.
- * Thread-safe; meant to run on a background thread ({@link RemotePlanService}).
- */
 public final class RemotePlanFetcher {
     public static final int MAX_BYTES = 256 * 1024;
     public static final Duration TIMEOUT = Duration.ofSeconds(10);
 
-    /** Abstraction over the HTTP client so tests need no network. */
     public interface Transport {
-        /**
-         * Performs a GET. Must read at most {@code maxBytes + 1} bytes of the body so oversize responses can be
-         * detected without reading them fully.
-         */
         Response get(URI uri, String userAgent, Duration timeout, int maxBytes) throws IOException,
                 InterruptedException;
     }
@@ -49,15 +38,11 @@ public final class RemotePlanFetcher {
     }
 
     public enum Source {
-        /** Freshly downloaded and valid. */
         FRESH,
-        /** Download failed; the cached copy is used. */
         CACHE,
-        /** Nothing usable. */
         NONE
     }
 
-    /** {@code failure} is a short English reason for the op-only log line, null on success. */
     public record Outcome(Source source, Plan plan, List<Problem> problems, String failure, Instant fetchedAt) {
     }
 
@@ -113,13 +98,11 @@ public final class RemotePlanFetcher {
             AtomicFiles.writeString(cacheFile, Json.writePretty(Json.obj(
                     "url", url, "fetchedAt", now.toString(), "body", text)), false);
         } catch (IOException e) {
-            // The fresh plan is still used; only the cache could not be refreshed.
             return new Outcome(Source.FRESH, parsed.plan(), parsed.problems(), "cache write failed: " + e.getMessage(), now);
         }
         return new Outcome(Source.FRESH, parsed.plan(), parsed.problems(), null, now);
     }
 
-    /** Reads the cache for this URL (used at startup before the first fetch completes, and on failure). */
     @SuppressWarnings("unchecked")
     public Outcome readCache(String url, String failure) {
         if (!Files.isRegularFile(cacheFile)) {
@@ -156,7 +139,6 @@ public final class RemotePlanFetcher {
         return readCache(url, failure);
     }
 
-    /** java.net.http client: HTTPS, no cookies, redirects only to HTTPS. */
     static final class HttpTransport implements Transport {
         private final HttpClient client = HttpClient.newBuilder()
                 .connectTimeout(TIMEOUT)

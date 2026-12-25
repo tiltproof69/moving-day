@@ -24,7 +24,6 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 final class NeoForgePlatform implements Platform {
-    /** Set while Moving Day posts its own simulated break event, so its own listener ignores it. */
     static boolean simulating;
 
     private final ModContainer container;
@@ -65,7 +64,6 @@ final class NeoForgePlatform implements Platform {
         if (h == null) {
             return null;
         }
-        // Side handlers, for mods whose side-less handler is read-only (see ResourceHandlerInventory).
         List<ResourceHandler<ItemResource>> sides = new ArrayList<>();
         for (Direction d : Direction.values()) {
             ResourceHandler<ItemResource> s = level.getCapability(Capabilities.Item.BLOCK, pos, state, be, d);
@@ -82,7 +80,6 @@ final class NeoForgePlatform implements Platform {
         if (stack.isEmpty()) {
             return null;
         }
-        // read-only view of a copy: the access never writes back to the real stack
         ResourceHandler<ItemResource> h = stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack.copy()));
         return h == null ? null : ResourceHandlerInventory.read(h);
     }
@@ -93,7 +90,6 @@ final class NeoForgePlatform implements Platform {
                 || level.getCapability(Capabilities.Energy.BLOCK, pos, state, be, null) != null;
     }
 
-    /** R2 A10: post our own {@code BreakBlockEvent}; never {@code CommonHooks.fireBlockBreak} (side effects). */
     @Override
     public boolean simulateBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         simulating = true;

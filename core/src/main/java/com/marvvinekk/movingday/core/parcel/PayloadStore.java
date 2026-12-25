@@ -8,12 +8,6 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.UUID;
 
-/**
- * Parcel payloads on disk: {@code <world>/movingday/parcels/<uuid>.nbt} (SPEC 4.6). Payloads bigger than the
- * inline limit live only here; inline payloads get a copy here too ("parcel insurance" for {@code parcel recover}).
- * Files are written temp → fsync → atomic rename <em>before</em> the parcel item is created, and never deleted
- * automatically. The bytes are opaque to core (serialized NBT produced by the Minecraft layer).
- */
 public final class PayloadStore {
     private final Path dir;
 
@@ -29,7 +23,6 @@ public final class PayloadStore {
         return dir.resolve(uuid + ".nbt");
     }
 
-    /** Writes durably and returns the SHA-256 of the bytes. Refuses to overwrite different existing content. */
     public String write(UUID uuid, byte[] payload) throws IOException {
         String sha = Hashing.sha256(payload);
         Path f = fileFor(uuid);
@@ -48,7 +41,6 @@ public final class PayloadStore {
         return Files.isRegularFile(fileFor(uuid));
     }
 
-    /** Thrown when a payload is missing or does not match its recorded hash. */
     public static final class PayloadException extends IOException {
         private static final long serialVersionUID = 1L;
 
@@ -57,11 +49,6 @@ public final class PayloadStore {
         }
     }
 
-    /**
-     * Reads a payload and checks it against {@code expectedSha256} (if not null).
-     *
-     * @throws PayloadException if missing or corrupt
-     */
     public byte[] read(UUID uuid, String expectedSha256) throws IOException {
         byte[] data;
         try {
@@ -75,7 +62,6 @@ public final class PayloadStore {
         return data;
     }
 
-    /** Removes temp files from interrupted writes. */
     public int cleanup() throws IOException {
         return AtomicFiles.cleanupTemps(dir);
     }

@@ -1,4 +1,3 @@
-# Kit "ingots": fills the container at (x, -60, z), one slot per line.
 $item replace block $(x) -60 $(z) container.0 with minecraft:iron_ingot 64
 $item replace block $(x) -60 $(z) container.1 with minecraft:iron_ingot 64
 $item replace block $(x) -60 $(z) container.2 with minecraft:iron_ingot 37

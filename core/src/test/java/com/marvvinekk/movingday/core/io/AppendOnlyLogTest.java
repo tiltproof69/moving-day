@@ -37,7 +37,6 @@ class AppendOnlyLogTest {
         try (AppendOnlyLog log = AppendOnlyLog.open(f)) {
             log.append(Json.obj("n", 1L));
         }
-        // Crash in the middle of writing record 2.
         Files.write(f, "{\"n\":2,\"pay".getBytes(StandardCharsets.UTF_8), StandardOpenOption.APPEND);
         AppendOnlyLog.ReadResult torn = AppendOnlyLog.read(f);
         assertEquals(1, torn.records.size());

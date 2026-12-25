@@ -11,11 +11,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Server-side translated chat text (R2 A8/A9). Every message is a
- * {@code translatable(<template in the player's language>, args)} (1.19.2 has no {@code translatableWithFallback}):
- * every client shows the server-side template.
- */
 public final class Texts {
     private Texts() {
     }
@@ -28,7 +23,6 @@ public final class Texts {
         return lang(source.getPlayer());
     }
 
-    /** Translated component; arguments may be components or plain values. */
     public static MutableComponent tr(Translations t, String key, Object... args) {
         Object[] a = new Object[args.length];
         for (int i = 0; i < args.length; i++) {
@@ -36,12 +30,9 @@ public final class Texts {
             a[i] = o instanceof Component || o == null ? (o == null ? "" : o)
                     : o instanceof Long || o instanceof Integer ? t.number(((Number) o).longValue()) : String.valueOf(o);
         }
-        // 1.19.2 has no translatableWithFallback (1.19.4). A translatable component whose key is the template itself
-        // shows the same text: a missing key is used as the format string, with the same %s substitution.
         return Component.translatable(t.template(key), a);
     }
 
-    /** Plural-aware variant: picks {@code key.one/.few/.many/.other} for {@code n}; {@code n} is the first argument. */
     public static MutableComponent plural(Translations t, String key, long n, Object... more) {
         String cat = t.category(n);
         String k = key + "." + cat;
@@ -54,7 +45,6 @@ public final class Texts {
         return tr(t, k, args);
     }
 
-    /** Plain server-translated string (for item names/lore that must survive without the mod). */
     public static String str(Translations t, String key, Object... args) {
         return t.get(key, args);
     }
@@ -63,7 +53,6 @@ public final class Texts {
         return Component.literal("[Moving Day] ").withStyle(ChatFormatting.GOLD);
     }
 
-    /** A clickable button such as {@code [Confirm]}. The command must start with '/'. */
     public static MutableComponent button(Component label, String command, Component hover) {
         if (!command.startsWith("/")) {
             throw new IllegalArgumentException("click commands must start with /");
@@ -73,14 +62,12 @@ public final class Texts {
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)));
     }
 
-    /** A button that only puts text into the chat box (used where the player must type something). */
     public static MutableComponent suggest(Component label, String command, Component hover) {
         return Component.literal("[").append(label).append("]").withStyle(Style.EMPTY.withColor(ChatFormatting.YELLOW)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, hover)));
     }
 
-    /** Clickable coordinates: ops teleport, others copy them. */
     public static MutableComponent coords(Translations t, String dimension, BlockPos pos, boolean op) {
         String text = pos.getX() + " " + pos.getY() + " " + pos.getZ();
         ClickEvent click = op

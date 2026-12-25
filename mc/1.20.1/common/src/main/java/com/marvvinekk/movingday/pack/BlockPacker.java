@@ -36,12 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Packs one block (SPEC 4.5 steps 0–9, R2 A1). Everything happens on the server thread within one call; any
- * failure before the point of no return restores the block exactly, and nothing is ever discarded.
- */
 public final class BlockPacker {
-    /** Removal flags on ≤1.21.1: no neighbour updates, block entity removed first (R2 A1 step 5). */
     public static final int REMOVE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final int PARCEL_OVERHEAD = 768;
     private static final int EXTERNAL_PARCEL_BYTES = 1024;
@@ -63,7 +58,6 @@ public final class BlockPacker {
     private BlockPacker() {
     }
 
-    /** The block's item interface: loader first, vanilla {@link Container} as fallback, else null. */
     @Nullable
     public static BlockInventory resolve(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
         BlockInventory inv = MovingDay.platform().findBlockInventory(level, pos, state, be);
@@ -89,8 +83,6 @@ public final class BlockPacker {
             return be != null ? itemsInPlace(b, level, pos, be) : Result.of(Outcome.WARN_ONLY);
         }
         if (b.checkPermissions && b.player != null && be == null) {
-            // Simulated breaks are fired only for block-entity blocks (R2 R17: tree-fellers, vein-miners), so a
-            // player-run batch cannot prove a claim allows it: plain blocks are left for an op batch.
             return Result.of(Outcome.WARN_ONLY);
         }
         if (b.checkPermissions && b.player != null
@@ -117,8 +109,6 @@ public final class BlockPacker {
         return Result.left(reason);
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
     private static Result packWithEntity(Batch b, ServerLevel level, BlockPos pos, BlockState state, BlockEntity be,
                                          BlockAction action) {
         HolderLookup.Provider reg = level.registryAccess();
@@ -128,13 +118,11 @@ public final class BlockPacker {
             return leftAndRecord(b, level, pos, state, "no_item");
         }
 
-        // Step 0 — pre-flight, no world change.
         CompoundTag b0 = be.saveWithFullMetadata();
         BlockInventory inv = resolve(level, pos, state, be);
         String sealReason = action == BlockAction.SEAL ? "plan" : inv == null ? "no_interface"
                 : !b.firstUse(inv.identity()) ? "shared" : null;
 
-        // Step 1 — snapshot and crate plan.
         List<ItemStack> s = inv == null ? List.of() : inv.contents();
         Multiset mS = Stacks.multiset(s, reg);
         List<Integer> plannedSizes = new ArrayList<>();
@@ -159,7 +147,6 @@ public final class BlockPacker {
         }
         closeMenusNear(level, pos);
 
-        // Steps 2–4 — extract, conservation + locality, commit.
         List<ItemStack> e = List.of();
         List<ItemStack> r = s;
         CompoundTag original = b0;
@@ -185,8 +172,6 @@ public final class BlockPacker {
                                 cons.missing(), cons.extra());
                         return leftAndRecord(b, level, pos, state, "conservation");
                     }
-                    // Storage lives elsewhere (network, neighbour in another chunk): everything is back in the
-                    // handler, so seal the block instead (its own data, re-read after the rollback).
                     sealReason = locality;
                     e = List.of();
                     r = s;
@@ -198,8 +183,6 @@ public final class BlockPacker {
             }
         }
         if ("remote_storage".equals(sealReason)) {
-            // Some mods (Sophisticated Storage on 26.x) only write their saved data when the transaction commits, so
-            // the check above cannot see the change. Commit one single item and look again.
             BlockInventory.Probe probe = inv.probe();
             if (probe != null) {
                 boolean savesLate = false;
@@ -246,14 +229,12 @@ public final class BlockPacker {
         boolean sealed = sealReason != null;
         Multiset mE = Stacks.multiset(e, reg);
 
-        // The block's own item, carrying what stays inside it (R, or everything when sealed).
         ItemStack inner = new ItemStack(blockItem);
         be.saveToItem(inner);
         boolean blockLeaving = Leaving.forItem(b.index, new ItemStack(blockItem)) != null;
         boolean needsParcel = sealed || blockLeaving || !r.isEmpty() || (inner.getTag() != null && !inner.getTag().isEmpty());
         CompoundTag b1 = be.saveWithFullMetadata();
 
-        // Step 5 — remove without side effects, with the drop watch open until the crates are placed.
         List<BarrelBlockEntity> crates = new ArrayList<>();
         List<BlockPos> cratePositions = new ArrayList<>();
         try (DropWatch watch = DropWatch.begin(level, pos)) {
@@ -264,7 +245,6 @@ public final class BlockPacker {
                 restore(level, pos, state, b0, reg);
                 return leftAndRecord(b, level, pos, state, "drops_on_removal");
             }
-            // Step 6 — crates, named before filling.
             String blockName = Parcels.name(new ItemStack(blockItem));
             for (int i = 0; i < needed; i++) {
                 BlockPos cp = positions.get(i);
@@ -286,7 +266,6 @@ public final class BlockPacker {
             }
         }
 
-        // Point of no return: the block is gone and its crates stand. Steps 7–8 never discard anything.
         List<ItemStack> contents = new ArrayList<>();
         List<UUID> parcelIds = new ArrayList<>();
         if (needsParcel) {
@@ -322,7 +301,6 @@ public final class BlockPacker {
             Crates.dropGuarded(level, cratePositions.get(cratePositions.size() - 1), o);
         }
 
-        // Step 9 — journal, totals.
         boolean draining = false;
         for (BlockPos cp : cratePositions) {
             draining |= Crates.hasDrainingNeighbour(level, cp);
@@ -366,7 +344,6 @@ public final class BlockPacker {
         return Result.of(Outcome.PACKED);
     }
 
-    /** More crates for stacks that did not fit (estimates were low). Returns what still does not fit. */
     private static List<ItemStack> overflowCrates(Batch b, ServerLevel level, BlockPos source, String blockName,
                                                   List<ItemStack> overflow, List<BlockPos> used,
                                                   HolderLookup.Provider reg) {
@@ -392,11 +369,6 @@ public final class BlockPacker {
         return left;
     }
 
-    /**
-     * Locality (R2 A1 step 3): items that left the handler must be accounted for by a change in this block's own
-     * saved data, or in a neighbouring block entity in the same chunk column (double chests). Returns null if
-     * local, else the reason.
-     */
     @Nullable
     private static String locality(ServerLevel level, BlockPos pos, BlockEntity be, CompoundTag b0,
                                    Map<BlockPos, CompoundTag> neighbours, HolderLookup.Provider reg) {
@@ -428,7 +400,6 @@ public final class BlockPacker {
         return out;
     }
 
-    /** Puts the original block back with its original data (rollback after drops or a failed crate). */
     static void restore(ServerLevel level, BlockPos pos, BlockState state, CompoundTag b0, HolderLookup.Provider reg) {
         level.setBlock(pos, state, REMOVE_FLAGS);
         BlockEntity restored = level.getBlockEntity(pos);
@@ -448,7 +419,6 @@ public final class BlockPacker {
         crates.clear();
     }
 
-    /** Re-insertion after a failed check left items over: they go into a crate, the block stays (partial). */
     private static Result partial(Batch b, ServerLevel level, BlockPos pos, BlockState state, List<BlockPos> positions,
                                   List<ItemStack> leftovers, String reason) {
         HolderLookup.Provider reg = level.registryAccess();
@@ -484,12 +454,6 @@ public final class BlockPacker {
         return new Result(Outcome.PARTIAL, reason);
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
-    /**
-     * A block without a block entity whose entry asks for {@code pack}/{@code seal}: its item (parcelled if the item
-     * is leaving) goes into one crate per chunk for the batch.
-     */
     private static Result packPlain(Batch b, ServerLevel level, BlockPos pos, BlockState state) {
         HolderLookup.Provider reg = level.registryAccess();
         Item item = state.getBlock().asItem();
@@ -561,13 +525,6 @@ public final class BlockPacker {
         return -1;
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
-    /**
-     * A block that is not leaving but holds leaving items: those stacks are processed in place (vanilla
-     * {@link Container} block entities only; others are listed by scans). Parcels that come out of nested
-     * containers go to free slots, then to a crate next to it.
-     */
     private static Result itemsInPlace(Batch b, ServerLevel level, BlockPos pos, BlockEntity be) {
         if (!(be instanceof Container container) || b.index.isEmpty()) {
             return Result.of(Outcome.NOTHING);
@@ -638,13 +595,10 @@ public final class BlockPacker {
         return Result.of(Outcome.ITEMS_IN_PLACE);
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
     static int estimate(ItemStack s, HolderLookup.Provider reg) {
         if (Parcels.isParcel(s)) {
             Parcels.Data d = Parcels.read(s);
             if (d == null) {
-                // dry-run placeholder: the stack with its data plus the parcel envelope
                 return Stacks.byteSize(s, reg) + PARCEL_OVERHEAD;
             }
             return d.item() == null ? EXTERNAL_PARCEL_BYTES : Nbt.size(d.item()) + PARCEL_OVERHEAD;
@@ -652,7 +606,6 @@ public final class BlockPacker {
         return Stacks.byteSize(s, reg);
     }
 
-    /** Closes open container menus of players near the block (R2 A1 step 0, R8). */
     static void closeMenusNear(ServerLevel level, BlockPos pos) {
         for (ServerPlayer p : level.players()) {
             if (p.containerMenu != p.inventoryMenu && p.blockPosition().distSqr(pos) <= 16 * 16) {

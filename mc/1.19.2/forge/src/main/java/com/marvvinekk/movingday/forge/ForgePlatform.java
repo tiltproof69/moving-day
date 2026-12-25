@@ -25,7 +25,6 @@ import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 final class ForgePlatform implements Platform {
-    /** Set while Moving Day posts its own simulated break event, so its own listener ignores it. */
     static boolean simulating;
 
     @Override
@@ -54,10 +53,6 @@ final class ForgePlatform implements Platform {
         return FMLPaths.CONFIGDIR.get();
     }
 
-    /**
-     * R2 A6: {@code be.getCapability(ForgeCapabilities.ITEM_HANDLER, null)}; only block entities carry capabilities.
-     * The six side handlers are added for mods whose side-less handler is read-only (see ItemHandlerInventory).
-     */
     @Override
     @Nullable
     public BlockInventory findBlockInventory(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
@@ -101,11 +96,6 @@ final class ForgePlatform implements Platform {
                 || be.getCapability(ForgeCapabilities.ENERGY, null).isPresent());
     }
 
-    /**
-     * R2 A10: post our own {@code BlockEvent.BreakEvent} (never {@code ForgeHooks.onBlockBreakEvent}, which sends a
-     * block-update packet). Its constructor asks the block for its XP drop; that is why simulated breaks are only
-     * fired for leaving block-entity blocks.
-     */
     @Override
     public boolean simulateBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         simulating = true;
@@ -116,7 +106,6 @@ final class ForgePlatform implements Platform {
         }
     }
 
-    /** Languages carried over to the new player object after a respawn (Forge does not copy the field). */
     private static final Map<ServerPlayer, String> INHERITED = Collections.synchronizedMap(new WeakHashMap<>());
 
     static void cloned(ServerPlayer original, ServerPlayer replacement) {
@@ -129,11 +118,6 @@ final class ForgePlatform implements Platform {
         return inherited != null && "en_us".equals(own) ? inherited : own;
     }
 
-    /**
-     * Forge 1.19.2 patches the client language into {@code ServerPlayer} (R2 A8). The field starts as "en_us" and is
-     * not copied by {@code restoreFrom}, so after a respawn the language of the previous object is used until the
-     * client reports a different one.
-     */
     @Override
     @Nullable
     public String language(ServerPlayer player) {

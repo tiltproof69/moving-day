@@ -2,7 +2,6 @@ package com.marvvinekk.movingday.core.plan;
 
 import java.util.List;
 
-/** {@code config/movingday/plan.json} (SPEC 4.1), already type-checked. */
 public record Plan(int formatVersion, PackInfo pack, String notice, Remote remote, List<LeavingEntry> leaving,
                    Auto auto, Reminders reminders) {
     public static final int FORMAT_VERSION = 1;
@@ -25,7 +24,6 @@ public record Plan(int formatVersion, PackInfo pack, String notice, Remote remot
     public record PackInfo(String name, String version) {
     }
 
-    /** Opt-in remote plan (HTTPS only). */
     public record Remote(String url, int refreshHours) {
         public static final int DEFAULT_REFRESH_HOURS = 6;
     }

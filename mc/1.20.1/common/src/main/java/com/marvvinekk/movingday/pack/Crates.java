@@ -32,7 +32,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.BarrelBlock;
 import org.jetbrains.annotations.Nullable;
 
-/** Moving Crates (SPEC 3): vanilla barrels, named, slot 0 = packing slip, chained within the chunk column. */
 public final class Crates {
     public static final int SLOTS = CratePlanner.BARREL_SLOTS;
     public static final String NAME_PREFIX = "Moving Crate";
@@ -42,11 +41,6 @@ public final class Crates {
     private Crates() {
     }
 
-    /**
-     * Free positions for {@code count} crates: {@code source} itself first (it becomes air), then air positions in
-     * the same chunk column — above, then around at the same height, then below — never outside build height and
-     * only in loaded chunks (the source chunk).
-     */
     public static List<BlockPos> positions(ServerLevel level, BlockPos source, int count, @Nullable BlockPos sourceItself) {
         List<BlockPos> out = new ArrayList<>();
         if (sourceItself != null) {
@@ -89,14 +83,9 @@ public final class Crates {
         return out;
     }
 
-    /**
-     * Words in a block id that mark a block which moves items in or out by itself: hoppers, pipes, ducts, conveyors and
-     * similar. A plain chest or machine next to a crate does not move anything, so it does not count.
-     */
     private static final String[] ITEM_MOVERS = {"hopper", "pipe", "duct", "conduit", "transporter", "tube", "cable",
             "chute", "funnel", "importer", "exporter", "_bus", "conveyor", "belt", "extractor", "transfer"};
 
-    /** True if a hopper or a pipe-like block is next to the position; noted in the report, not a loss. */
     public static boolean hasDrainingNeighbour(ServerLevel level, BlockPos pos) {
         for (Direction d : Direction.values()) {
             BlockPos n = pos.relative(d);
@@ -114,7 +103,6 @@ public final class Crates {
     }
 
     static boolean movesItems(String descriptionId) {
-        // "block.<namespace>.<path>": only the path is checked, so a mod's name cannot match by itself.
         String path = descriptionId.substring(descriptionId.lastIndexOf('.') + 1);
         for (String w : ITEM_MOVERS) {
             if (path.contains(w)) {
@@ -124,7 +112,6 @@ public final class Crates {
         return false;
     }
 
-    /** Places a named, empty barrel. The name is applied before anything is put in (R2 A16). */
     @Nullable
     public static BarrelBlockEntity place(ServerLevel level, BlockPos pos, String name) {
         BlockState barrel = Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP);
@@ -140,7 +127,6 @@ public final class Crates {
         return crate;
     }
 
-    /** A crate is a barrel whose name starts with the crate prefix of any bundled language (or the English one). */
     public static boolean isCrate(BarrelBlockEntity be) {
         Component name = be.getCustomName();
         if (name == null) {
@@ -158,17 +144,12 @@ public final class Crates {
         return false;
     }
 
-    /** "Moving Crate: Iron Chest from 10 64 -3 (2/3)" in the actor's language. */
     public static String name(Translations t, String block, BlockPos source, int index, int total) {
         String base = t.get("movingday.crate.prefix") + ": "
                 + t.get("movingday.crate.name", block, source.getX() + " " + source.getY() + " " + source.getZ());
         return total > 1 ? base + " (" + index + "/" + total + ")" : base;
     }
 
-    /**
-     * Distributes stacks over the crates following {@link CratePlanner} (slot 0 of the first crate = slip, per-crate
-     * byte budget). Returns what did not fit (the caller places more crates or, as a last resort, guarded drops).
-     */
     public static List<ItemStack> fill(List<BarrelBlockEntity> crates, List<ItemStack> stacks, List<Integer> sizes,
                                        ItemStack slip) {
         List<ItemStack> left = new ArrayList<>();
@@ -193,12 +174,10 @@ public final class Crates {
         return left;
     }
 
-    /** Number of crates needed for stacks with known byte sizes (slot 0 = slip). */
     public static int count(List<Integer> sizes) {
         return CratePlanner.plan(List.of(), sizes).size();
     }
 
-    /** Packing slip (R2 A23): written book, title ≤ 32 chars, ≤ 100 pages, resolved. */
     public static ItemStack slip(Translations t, String block, String dimension, BlockPos source, String batch,
                                  List<ItemStack> contents, HolderLookup.Provider registries) {
         List<Component> pages = new ArrayList<>();
@@ -240,7 +219,6 @@ public final class Crates {
         if (title.length() > 32) {
             title = title.substring(0, 32);
         }
-        // ≤1.20.4 written book NBT: pages are JSON text components.
         ListTag pageTags = new ListTag();
         for (Component p : pages) {
             pageTags.add(StringTag.valueOf(Component.Serializer.toJson(p)));
@@ -254,7 +232,6 @@ public final class Crates {
         return book;
     }
 
-    /** Last resort, never used for drops: an item entity that cannot burn, explode or despawn. */
     public static void dropGuarded(ServerLevel level, BlockPos pos, ItemStack stack) {
         ItemEntity e = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, stack);
         e.setUnlimitedLifetime();
@@ -263,7 +240,6 @@ public final class Crates {
         level.addFreshEntity(e);
     }
 
-    /** Splits stacks for storage (R2 R9). */
     public static List<ItemStack> splitForStorage(List<ItemStack> stacks) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : stacks) {
@@ -274,7 +250,6 @@ public final class Crates {
         return out;
     }
 
-    /** True if the chunk holding {@code pos} is the same chunk column as {@code source}. */
     public static boolean sameColumn(BlockPos a, BlockPos b) {
         return (a.getX() >> 4) == (b.getX() >> 4) && (a.getZ() >> 4) == (b.getZ() >> 4);
     }

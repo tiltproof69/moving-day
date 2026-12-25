@@ -33,7 +33,6 @@ class AtomicFilesTest {
     void crashBeforeRenameLeavesOldContentAndTempIsCleanedUp() throws Exception {
         Path f = dir.resolve("data.bin");
         AtomicFiles.writeString(f, "complete-old", false);
-        // Simulate a crash after the temp file was partially written but before the rename.
         Path tmp = dir.resolve("data.bin" + AtomicFiles.TEMP_MARKER + "crash");
         Files.write(tmp, "partial-ne".getBytes(StandardCharsets.UTF_8));
         assertEquals("complete-old", Files.readString(f));

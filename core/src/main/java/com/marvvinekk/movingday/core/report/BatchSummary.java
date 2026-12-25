@@ -6,29 +6,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Outcome of one batch, built from per-block results. {@code lost} must always be 0 (conservation guarantees it);
- * it is carried explicitly so the card can never claim "0 items lost" unless that was checked.
- *
- * @param itemsPacked     items moved into crates
- * @param containers      source blocks packed (contents moved)
- * @param crates          Moving Crates placed
- * @param sealed          blocks kept whole in a block parcel (no extraction)
- * @param leftInPlace     blocks not touched because a check failed or they drop on removal
- * @param partial         blocks partially packed and left in place (IItemHandler re-insert remainder)
- * @param itemParcels     leaving item stacks wrapped into parcels
- * @param itemSwaps       leaving item stacks swapped for their replacement
- * @param conservationOk  every block passed {@code S == E + R}
- * @param topItems        (display name, count), largest first
- * @param places          notable positions: crates, sealed, left in place
- * @param keptInBlocks    items a packed block would not release: they stay inside its block parcel (conservation
- *                        counted them), so the card says so instead of only "0 items lost"
- */
 public record BatchSummary(String batchId, String scope, String actor, Instant started, Instant finished,
                            long itemsPacked, int containers, int crates, int sealed, int leftInPlace, int partial,
                            int itemParcels, int itemSwaps, long lost, boolean conservationOk,
                            List<TopItem> topItems, List<Place> places, long keptInBlocks) {
-    /** Without {@code keptInBlocks} (0): summaries saved by older builds, and tests. */
     public BatchSummary(String batchId, String scope, String actor, Instant started, Instant finished,
                         long itemsPacked, int containers, int crates, int sealed, int leftInPlace, int partial,
                         int itemParcels, int itemSwaps, long lost, boolean conservationOk,
@@ -40,11 +21,9 @@ public record BatchSummary(String batchId, String scope, String actor, Instant s
     public record TopItem(String name, long count) {
     }
 
-    /** {@code kind}: crate, sealed, left, partial. {@code dimension} like {@code minecraft:overworld}. */
     public record Place(String kind, String dimension, int x, int y, int z, String block, String note) {
     }
 
-    /** "0 items lost" may only be printed when this is true (SPEC principle 7). */
     public boolean clean() {
         return conservationOk && lost == 0 && sealed == 0 && leftInPlace == 0 && partial == 0;
     }

@@ -20,10 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Everything Moving Day keeps for one running server. Created when the server starts, closed when it stops.
- * World data lives in {@code <world>/movingday/}, configuration in {@code config/movingday/}.
- */
 public final class ServerState implements AutoCloseable {
     private static ServerState current;
 
@@ -71,7 +67,6 @@ public final class ServerState implements AutoCloseable {
         this.plans = new PlanService(server, configDir);
     }
 
-    /** Called when the server is starting (before spawn chunks load). */
     public static ServerState start(MinecraftServer server) {
         if (current != null) {
             current.close();
@@ -133,14 +128,11 @@ public final class ServerState implements AutoCloseable {
         return ticks;
     }
 
-    /** Runs {@code task} on the server thread after {@code delayTicks}. */
     public void later(int delayTicks, Runnable task) {
         delayed.add(new Delayed(ticks + delayTicks, task));
     }
 
-    /** Current TPS, capped at the tick-rate target. */
     public double tps() {
-        // 1.19.2 has no tick-rate manager: the target is always 20 TPS.
         double millis = server.getAverageTickTime();
         if (millis <= 0) {
             return 20.0;
@@ -176,10 +168,6 @@ public final class ServerState implements AutoCloseable {
         }
     }
 
-    /**
-     * World saved (R2 A2: phase 2 of unpack). Autosaves hand chunks to an asynchronous writer, so a parcel opened
-     * before save N is confirmed at save N+1; a final flushing save on shutdown confirms everything.
-     */
     public void onWorldSaved(boolean flushed) {
         try {
             if (flushed) {
@@ -195,7 +183,6 @@ public final class ServerState implements AutoCloseable {
         }
     }
 
-    /** Saves everything to shrink the crash window after a batch (R2 A11). */
     public void saveWorld() {
         assertServerThread();
         server.saveEverything(true, false, false);

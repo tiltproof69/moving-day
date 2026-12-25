@@ -9,10 +9,6 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Fabric Transfer API storage. Extraction runs inside one outer {@link Transaction} (R2 A1 step 2): commit applies
- * it, abort restores the storage exactly, so rollback never leaves leftovers.
- */
 final class StorageInventory implements BlockInventory {
     private final Storage<ItemVariant> storage;
 
@@ -77,7 +73,6 @@ final class StorageInventory implements BlockInventory {
             @Override
             public List<ItemStack> extractAll() {
                 List<ItemStack> out = new ArrayList<>();
-                // copy the views first: extracting while iterating is not allowed by every storage
                 List<ItemVariant> kinds = new ArrayList<>();
                 List<Long> amounts = new ArrayList<>();
                 for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {

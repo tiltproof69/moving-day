@@ -5,19 +5,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/**
- * Text of the result card and of the Markdown report file (SPEC 4.7). Pure strings; the Minecraft layer adds
- * click/hover events.
- */
 public final class ReportText {
     private ReportText() {
     }
 
-    /**
-     * The one-line result, e.g. "Moving Day packed 1,284 items from 27 containers into 14 crates. 0 items lost."
-     * The "0 items lost" sentence only appears when {@link BatchSummary#clean()}; otherwise the line says exactly
-     * what was kept sealed or left in place.
-     */
     public static String cardLine(BatchSummary s, Translations t) {
         StringBuilder sb = new StringBuilder();
         String items = t.plural("movingday.report.items", s.itemsPacked(), t.number(s.itemsPacked()));
@@ -44,7 +35,6 @@ public final class ReportText {
         return sb.toString();
     }
 
-    /** Paste-ready Markdown for {@code <world>/movingday/reports/<date>-<batch>.md}. */
     public static String markdown(BatchSummary s, Translations t, ZoneId zone) {
         DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT).withZone(zone);
         StringBuilder md = new StringBuilder();

@@ -1,5 +1,3 @@
-// Pure Java 17, no Minecraft. These sources are compiled INTO each mod jar by every mc/<version> build
-// (see mc/<version>/build-logic), so this project's own jar is only used for tests.
 plugins {
     id 'java-library'
 }

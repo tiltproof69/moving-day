@@ -1,4 +1,3 @@
-# The same build with Moving Day's dev testmod instead of Expanded Storage (used to test this datapack).
 function movingday_showcase:setup
 function movingday_showcase:room {new_storage:"minecraft:barrel"}
 function movingday_showcase:chest {x:2,z:7,block:"movingday_testmod:test_chest",kit:"ingots"}

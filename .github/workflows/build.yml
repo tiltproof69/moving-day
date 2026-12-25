@@ -1,4 +1,3 @@
-# Builds every Minecraft version x loader, runs the core unit tests and the GameTests (testmod).
 name: build
 
 on:
@@ -24,7 +23,6 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # Gradle itself runs on 25 (Loom >= 1.19); core compiles with --release 17.
           java-version: |
             17
             25
@@ -60,7 +58,6 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          # Toolchains 17 (1.19.2, 1.20.1), 21 (1.21.1) and 25 (26.x); the last one runs Gradle.
           java-version: |
             17
             21
@@ -70,8 +67,6 @@ jobs:
       - name: Build release jar
         run: ./gradlew :${{ matrix.loader }}:build --console=plain
       - name: GameTests
-        # The pass line is checked as well as the exit code: a server that fails to load mods can still end with
-        # BUILD SUCCESSFUL (seen on Forge 1.19.2).
         run: |
           set -o pipefail
           ./gradlew :${{ matrix.loader }}:${{ matrix.gametest }} --console=plain | tee gametest.log

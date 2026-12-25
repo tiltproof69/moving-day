@@ -1,4 +1,3 @@
-# Records the Minecraft dev window as numbered PNG frames: record.ps1 <dir> <seconds>
 param([string]$dir, [int]$seconds)
 Add-Type -AssemblyName System.Drawing
 Add-Type @"

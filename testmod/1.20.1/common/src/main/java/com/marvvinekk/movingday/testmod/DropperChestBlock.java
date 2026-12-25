@@ -7,7 +7,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** A container that always spills a stick when it is removed, whatever the update flags (SPEC 7.1). */
 public class DropperChestBlock extends TestChestBlock {
     public DropperChestBlock(Properties properties) {
         super(properties);

@@ -25,7 +25,6 @@ import org.jetbrains.annotations.Nullable;
 
 @Mod(TestmodContent.MOD_ID)
 public final class TestmodForge {
-    /** One cached wrapper for every part of the shared multiblock. */
     private static final IItemHandler SHARED_HANDLER = new InvWrapper(SharedBlockEntity.SHARED);
 
     public TestmodForge() {
@@ -40,11 +39,8 @@ public final class TestmodForge {
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> TestmodContent.registerBlockEntityTypes(helper::register));
     }
 
-    /** Forge 1.20.1 has no capability registration event for blocks: capabilities are attached to block entities. */
     private static void onAttach(AttachCapabilitiesEvent<BlockEntity> event) {
         if (event.getObject() instanceof MachineBlockEntity m) {
-            // Capabilities are attached inside the block entity constructor, before its fields exist: build lazily.
-            // Like Mekanism: asked without a side, the machine only shows its slots (read-only); each side can extract.
             event.addCapability(TestmodContent.id("items"), provider(() -> readOnly(machine(m)), () -> machine(m)));
         } else if (event.getObject() instanceof SharedBlockEntity) {
             event.addCapability(TestmodContent.id("items"), provider(() -> SHARED_HANDLER, () -> SHARED_HANDLER));

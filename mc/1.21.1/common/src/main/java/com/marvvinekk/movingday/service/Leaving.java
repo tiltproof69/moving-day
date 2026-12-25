@@ -19,7 +19,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-/** Plan matching for Minecraft objects. */
 public final class Leaving {
     private Leaving() {
     }
@@ -57,10 +56,6 @@ public final class Leaving {
         return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
     }
 
-    /**
-     * Namespaces of data components and enchantments on the stack that belong to a leaving mod (R2 A18). Such data
-     * is silently stripped by the game after the mod is removed; Moving Day only reports it.
-     */
     public static Set<String> leavingData(PlanIndex index, ItemStack stack) {
         Set<String> out = new LinkedHashSet<>();
         if (index.isEmpty() || stack.isEmpty()) {

@@ -1,9 +1,7 @@
-# Gradle
 build/
 .gradle/
 .kotlin/
 
-# IDE
 .idea/*
 !.idea/scopes
 *.iml
@@ -17,15 +15,12 @@ bin/
 .project
 *.launch
 
-# Dev runs (NeoForge MDG and Fabric Loom run directories)
 run/
 runs/
 logs/
 
-# Crash harness scratch worlds
 tools/crash-harness/work/
 
-# OS
 .DS_Store
 Thumbs.db
 *.log

@@ -7,14 +7,6 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Minimal RCON client for dev servers and the crash harness. Single-file program, no dependencies:
- *
- *   java tools/rcon/Rcon.java <host> <port> <password> <command> [<command> ...]
- *
- * Prints each command's response. Exit code 0 on success, 1 on auth failure, 2 on connection error.
- * Optional system property -Drcon.waitSeconds=N retries the connection for up to N seconds (server starting).
- */
 public final class Rcon {
     private static final int TYPE_AUTH = 3;
     private static final int TYPE_COMMAND = 2;

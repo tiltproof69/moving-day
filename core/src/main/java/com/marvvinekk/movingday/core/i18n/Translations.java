@@ -13,15 +13,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Server-side translation (vanilla clients have no mod language files). Bundled languages live in
- * {@code assets/movingday/lang/<code>.json} on the classpath, the same files a modded client would use.
- * Unknown languages fall back to {@code en_us}; unknown keys fall back to the key itself.
- *
- * <p>Placeholders follow Minecraft: {@code %s} (sequential) and {@code %1$s} (positional); {@code %%} is a
- * literal percent sign. Plurals: a key {@code k} may have variants {@code k.one}, {@code k.few}, {@code k.many},
- * {@code k.other} chosen by {@link #plural}.
- */
 public final class Translations {
     public static final String FALLBACK = "en_us";
     public static final List<String> BUNDLED = List.of("en_us", "pl_pl");
@@ -40,7 +31,6 @@ public final class Translations {
         this.locale = localeOf(code);
     }
 
-    /** Language for a client language code ("pl_pl", "en_US", null …). Never null. */
     public static Translations forLanguage(String code) {
         String c = code == null ? FALLBACK : code.toLowerCase(Locale.ROOT);
         if (!BUNDLED.contains(c)) {
@@ -88,7 +78,6 @@ public final class Translations {
         return map.containsKey(key) || (fallback != null && fallback.has(key));
     }
 
-    /** Raw template, without formatting. */
     public String template(String key) {
         String v = map.get(key);
         if (v == null && fallback != null) {
@@ -101,7 +90,6 @@ public final class Translations {
         return format(template(key), args);
     }
 
-    /** Picks {@code key.one/.few/.many/.other} for {@code n} (falls back to {@code key.other}, then {@code key}). */
     public String plural(String key, long n, Object... args) {
         String cat = category(n);
         String k = key + "." + cat;
@@ -111,7 +99,6 @@ public final class Translations {
         return get(k, args);
     }
 
-    /** CLDR plural category for this language (only en and pl are bundled). */
     public String category(long n) {
         long abs = Math.abs(n);
         if (code.startsWith("pl")) {
@@ -128,7 +115,6 @@ public final class Translations {
         return abs == 1 ? "one" : "other";
     }
 
-    /** "1,284" in English, "1 284" in Polish. */
     public String number(long n) {
         return NumberFormat.getIntegerInstance(locale).format(n);
     }
@@ -139,7 +125,6 @@ public final class Translations {
                 : Locale.ENGLISH;
     }
 
-    /** Minecraft-style formatting: {@code %s}, {@code %1$s}, {@code %%}. Missing arguments become empty. */
     public static String format(String template, Object... args) {
         StringBuilder sb = new StringBuilder();
         int seq = 0;

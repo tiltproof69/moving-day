@@ -1,4 +1,3 @@
-// Loader-independent Minecraft 26.1.2 code (vanilla classes only), compiled with NeoForm in MDG "vanilla mode".
 plugins {
     id 'movingday-common'
     id 'net.neoforged.moddev'
@@ -7,13 +6,10 @@ plugins {
 neoForge {
     neoFormVersion = neo_form_version
     runs {
-        // A plain vanilla client (no mod loader). Used to prove that a vanilla client can join the dev servers:
-        //   ./gradlew :common:runVanillaClient   (then Multiplayer -> localhost)
         vanillaClient {
             client()
             gameDirectory = file('runs/vanilla-client')
             ideName = 'Vanilla Client (26.1.2)'
-            // -PjoinServer=localhost:25565 joins a server directly (used by the automated join check)
             if (project.hasProperty('joinServer')) {
                 programArguments.addAll('--quickPlayMultiplayer', project.property('joinServer') as String)
             }
@@ -33,7 +29,6 @@ configurations {
 }
 
 artifacts {
-    // Only common's own folders: core/ is added to each loader by the convention plugin.
     commonJava file('src/main/java')
     commonResources file('src/main/resources')
 }

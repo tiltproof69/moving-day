@@ -5,7 +5,6 @@ import com.marvvinekk.movingday.testmod.gametest.Throwing;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/** SPEC 8 packing tests on Fabric (bodies in {@link PackTests}). */
 public final class FabricPackTests {
 
     @GameTest(structure = "movingday_testmod:empty")

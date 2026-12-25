@@ -20,7 +20,6 @@ import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.ItemStack;
 
-/** Item stack helpers for 1.21.1 (R2 B1). */
 public final class Stacks {
     private Stacks() {
     }
@@ -37,7 +36,6 @@ public final class Stacks {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
     }
 
-    /** Canonical key: item id + component patch with sorted keys. Same key ⇔ same item and same components. */
     public static String key(ItemStack stack, HolderLookup.Provider registries) {
         DataComponentPatch patch = stack.getComponentsPatch();
         if (patch.isEmpty()) {
@@ -58,7 +56,6 @@ public final class Stacks {
         return m;
     }
 
-    /** Groups equal stacks (same key) and sums counts, keeping first-seen order. */
     public static List<ItemStack> group(List<ItemStack> stacks, HolderLookup.Provider registries) {
         Map<String, ItemStack> byKey = new LinkedHashMap<>();
         Map<String, Long> counts = new LinkedHashMap<>();
@@ -79,7 +76,6 @@ public final class Stacks {
         return out;
     }
 
-    /** Splits every stack to at most {@code min(maxStackSize, 64)} (R2 R9). */
     public static List<ItemStack> split(List<ItemStack> stacks) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : stacks) {
@@ -93,7 +89,6 @@ public final class Stacks {
         return out;
     }
 
-    /** Serializes a stack (count must already be ≤ 99). */
     public static CompoundTag save(ItemStack stack, HolderLookup.Provider registries) {
         return (CompoundTag) stack.save(registries);
     }
@@ -108,10 +103,6 @@ public final class Stacks {
         }
     }
 
-    /**
-     * Strict decode (R2 A7): DataFixerUpper from {@code dataVersion}, then {@code ItemStack.CODEC.parse}; any
-     * error or partial result is a failure. Never uses {@code ItemStack.parse} (which accepts partial results).
-     */
     public static Decoded decodeStrict(CompoundTag tag, int dataVersion, HolderLookup.Provider registries) {
         Tag input = tag.copy();
         int current = currentDataVersion();

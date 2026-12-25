@@ -1,4 +1,3 @@
-# Calm, bright, repeatable conditions for filming.
 time set 6000
 weather clear
 gamerule doDaylightCycle false

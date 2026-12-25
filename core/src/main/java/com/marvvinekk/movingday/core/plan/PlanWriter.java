@@ -9,11 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Writes a plan back to JSON. Comments in the original file are not preserved (SPEC 4.1); the previous file is
- * kept as {@code plan.json.bak}. Only {@link LeavingEntry#LOCAL} entries are written (remote ones are merged at
- * runtime and never copied into the local file).
- */
 public final class PlanWriter {
     private PlanWriter() {
     }
@@ -60,12 +55,10 @@ public final class PlanWriter {
         return Json.writePretty(toJson(plan));
     }
 
-    /** Atomic write (temp → fsync → rename) keeping the previous file as {@code .bak}. */
     public static void write(Path file, Plan plan) throws IOException {
         AtomicFiles.writeString(file, toText(plan), true);
     }
 
-    /** Text for a brand-new plan file (empty leaving list, defaults spelled out so authors can edit them). */
     public static String template() {
         Map<String, Object> o = toJson(Plan.EMPTY);
         LinkedHashMap<String, Object> withPack = new LinkedHashMap<>();

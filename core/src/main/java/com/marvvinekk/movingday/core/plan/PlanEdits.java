@@ -3,16 +3,10 @@ package com.marvvinekk.movingday.core.plan;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code /movingday plan add mod} and {@code plan remove} (SPEC 4.8). Pure functions over {@link Plan}. */
 public final class PlanEdits {
     private PlanEdits() {
     }
 
-    /**
-     * Adds {@code mod:<modId>} with default actions, or updates {@code removedIn} if the entry already exists.
-     *
-     * @return the new plan, or null if {@code modId} is not a valid namespace
-     */
     public static Plan addMod(Plan plan, String modId, String removedIn) {
         Match match = Match.parse("mod:" + modId);
         if (match == null || (removedIn != null && !Versions.isValid(removedIn))) {
@@ -35,11 +29,6 @@ public final class PlanEdits {
         return plan.withLeaving(list);
     }
 
-    /**
-     * Removes the local entry with exactly this match.
-     *
-     * @return the new plan, or null if no local entry matched
-     */
     public static Plan remove(Plan plan, String matchText) {
         Match match = Match.parse(matchText);
         if (match == null) {

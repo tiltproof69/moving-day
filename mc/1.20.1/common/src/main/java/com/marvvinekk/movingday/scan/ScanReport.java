@@ -6,10 +6,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 
-/**
- * Result of a scan or a pack dry-run (SPEC 4.4): per leaving entry what can be packed, and separately what
- * Moving Day cannot save, with reasons.
- */
 public final class ScanReport {
     public static final int MAX_EXAMPLES = 5;
     public static final int MAX_CANNOT = 200;
@@ -40,7 +36,6 @@ public final class ScanReport {
     public record Where(String dimension, BlockPos pos) {
     }
 
-    /** {@code kind}: no_interface, shared, sealed_plan, fluid_energy, entity, leaving_data, item_storage, handler_items. */
     public record Cannot(String kind, String what, String dimension, BlockPos pos) {
     }
 
@@ -70,7 +65,6 @@ public final class ScanReport {
         return lines.isEmpty() && cannot.isEmpty() && parcels == 0 && swaps == 0;
     }
 
-    /** Anything a pack would change. */
     public boolean hasWork() {
         return blocksPack + blocksSeal + parcels + swaps > 0;
     }

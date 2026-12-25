@@ -5,13 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Checks a type-checked plan against the running game (SPEC 4.8 {@code validate}): unknown ids, invalid
- * replacements, duplicate matches, removal versions already reached, overlapping entries. Also produces the
- * <em>effective</em> plan: a {@code swap} whose replacement is unusable falls back to {@code parcel}.
- */
 public final class PlanValidator {
-    /** What the running game knows. Implemented per Minecraft version. */
     public interface RuntimeView {
         boolean isModLoaded(String namespace);
 
@@ -19,7 +13,6 @@ public final class PlanValidator {
 
         boolean blockExists(String id);
 
-        /** True if an item tag or a block tag with this id exists. */
         boolean tagExists(String id);
     }
 
@@ -96,8 +89,6 @@ public final class PlanValidator {
             effective.add(eff);
         }
 
-        // Overlaps: a specific entry inside a leaving mod with a different action is legal (it overrides), but
-        // worth pointing out because authors often do it by accident.
         for (int i = 0; i < plan.leaving().size(); i++) {
             LeavingEntry e = plan.leaving().get(i);
             if (e.match().kind() == Match.Kind.MOD) {

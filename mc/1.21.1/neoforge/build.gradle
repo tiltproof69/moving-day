@@ -30,21 +30,16 @@ neoForge {
             systemProperty('neoforge.enabledGameTestNamespaces', 'movingday,movingday_testmod')
             ideName = "NeoForge ${it.name.capitalize()} (1.21.1)"
         }
-        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
         server {
             server()
             gameDirectory = file('runs/server')
             loadedMods = [mods.movingday]
         }
-        // Dedicated server with Moving Day plus real third-party mods dropped into runs/compat-server/mods
-        // (gitignored, never shipped), for the compatibility check in docs/COMPATIBILITY.md.
         compatServer {
             server()
             gameDirectory = file('runs/compat-server')
             loadedMods = [mods.movingday]
         }
-        // Client for compatServer (same third-party mods in runs/compat-client/mods), used for the showcase shots.
-        // -PjoinServer=localhost:25565 joins directly.
         compatClient {
             client()
             gameDirectory = file('runs/compat-client')
@@ -54,14 +49,11 @@ neoForge {
                 programArguments.addAll('--quickPlayMultiplayer', project.property('joinServer') as String)
             }
         }
-        // Dedicated server with the testmod, for manual testing.
         testmodServer {
             server()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/testmod-server')
         }
-        // Dedicated server with the testmod for tools/crash-harness (the harness writes server.properties, eula.txt and
-        // config into the game directory, then kills the process tree at random points).
         crashServer {
             server()
             sourceSet = sourceSets.testmod
@@ -77,13 +69,11 @@ neoForge {
             client()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/client')
-            if (project.hasProperty('openWorld')) {   // tools/prod-smoke/singleplayer_smoke.py
+            if (project.hasProperty('openWorld')) {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('openWorld') as String)
             }
         }
     }
 }
 
-// Publishing (P8): CurseForge, Modrinth and the GitHub release; every task is a dry run unless
-// -Pmovingday.publish=true. See <repo>/gradle/publishing.gradle.
 apply from: new File(repoRoot as File, 'gradle/publishing.gradle')

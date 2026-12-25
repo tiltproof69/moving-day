@@ -26,7 +26,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 
-/** Local plan + optional remote plan → validated effective plan → index (SPEC 4.1, 4.2, 4.8). */
 public final class PlanService implements AutoCloseable {
     private final MinecraftServer server;
     private final Path planFile;
@@ -54,7 +53,6 @@ public final class PlanService implements AutoCloseable {
         return planFile;
     }
 
-    /** Reads plan.json (creating a commented-free template if missing) and re-validates. */
     public synchronized void load() {
         try {
             if (!Files.exists(planFile)) {
@@ -87,7 +85,6 @@ public final class PlanService implements AutoCloseable {
         remoteUrl = url;
         remote = null;
         if (url != null) {
-            // Use the cache immediately; the background fetch replaces it when it arrives.
             RemotePlanFetcher.Outcome cached = fetcher.readCache(url, null);
             if (cached.plan() != null) {
                 remote = cached;
@@ -125,7 +122,6 @@ public final class PlanService implements AutoCloseable {
         revision++;
     }
 
-    /** GameTests install a plan directly (never written to disk). */
     public synchronized void setTestOverride(Plan plan) {
         testOverride = plan;
         recompute();
@@ -151,7 +147,6 @@ public final class PlanService implements AutoCloseable {
         return validated.effectivePlan();
     }
 
-    /** Change counter: auto mode re-scans chunks when the plan changed. */
     public synchronized long revision() {
         return revision;
     }

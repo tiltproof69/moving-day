@@ -1,4 +1,3 @@
-# Saves the client area of the Minecraft dev window as PNG: capture.ps1 <out.png>
 param([string]$out)
 Add-Type -AssemblyName System.Drawing
 Add-Type @"

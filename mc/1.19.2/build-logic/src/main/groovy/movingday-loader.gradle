@@ -1,4 +1,3 @@
-// Convention for loader projects (forge/, fabric/): compiles the sources of common/ (and core/) into the jar.
 plugins {
     id 'movingday-common'
 }
@@ -35,8 +34,6 @@ tasks.named('sourcesJar', Jar) {
     from(configurations.commonResources)
 }
 
-// The testmod (SPEC 7.1) lives in <repo>/testmod/<mc>/{common,<loader>} and is compiled as the
-// 'testmod' source set of this project. It is only used by dev runs and GameTests and never ends up in the jar.
 def testmodRoot = new File(repoRoot as File, "testmod/${minecraft_version}")
 sourceSets {
     testmod {

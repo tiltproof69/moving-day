@@ -29,11 +29,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Parcels (SPEC 4.6): a vanilla carrier item holding the full serialized data of one stack. One payload key on
- * every version ({@code movingday:parcel}; ≤1.20.4: a root NBT key of the item, which DFU moves into {@code minecraft:custom_data} on upgrade); the legacy key
- * {@code MovingDayParcel} is accepted on read (R2 A3).
- */
 public final class Parcels {
     public static final String KEY = "movingday:parcel";
     public static final String LEGACY_KEY = "MovingDayParcel";
@@ -44,7 +39,6 @@ public final class Parcels {
     private Parcels() {
     }
 
-    /** Parsed parcel payload. {@code item} is null when the payload lives only in the store. */
     public record Data(UUID uuid, String id, String mod, int count, int dataVersion, long createdAt, String batch,
                        String sha256, @Nullable CompoundTag item, boolean block) {
     }
@@ -88,7 +82,6 @@ public final class Parcels {
         return item == Items.AIR ? Items.STRUCTURE_BLOCK : item;
     }
 
-    /** Display name that survives without the mod's language file. */
     public static String name(ItemStack stack) {
         String s = stack.getHoverName().getString();
         if (s.equals(stack.getItem().getDescriptionId())) {
@@ -104,10 +97,6 @@ public final class Parcels {
         return s;
     }
 
-    /**
-     * Creates one parcel for {@code original} (count ≤ min(maxStackSize, 64), caller splits). Order (R2 A2):
-     * payload file (insurance copy, temp → fsync → rename) → ledger SEALED (fsync) → the item.
-     */
     public static ItemStack create(ServerState st, ItemStack original, String batch, Translations t, boolean block,
                                    RegistryAccess registries) throws IOException {
         if (original.isEmpty() || isParcel(original)) {
@@ -163,8 +152,6 @@ public final class Parcels {
         lore.add(Component.literal(t.get("movingday.parcel.lore.packed", DATE.format(Instant.ofEpochMilli(createdAt))))
                 .withStyle(plain.withColor(0xAAAAAA)));
         lore.add(Component.literal(t.get("movingday.parcel.lore.opens", modName)).withStyle(plain.withColor(0xFFAA00)));
-        // ≤1.20.4 look (R2 A3): display.Lore as JSON strings, glint via a non-empty Enchantments list (one empty
-        // compound, which names no enchantment), HideFlags 127. DFU turns the glint into enchantment_glint_override.
         ListTag loreTag = new ListTag();
         for (Component line : lore) {
             loreTag.add(StringTag.valueOf(Component.Serializer.toJson(line)));
@@ -177,17 +164,12 @@ public final class Parcels {
         return p;
     }
 
-    /** Result of an unpack attempt; {@code stack} is non-empty only on success. */
     public record Opened(ItemStack stack, String messageKey, Object... args) {
         public boolean ok() {
             return !stack.isEmpty();
         }
     }
 
-    /**
-     * Two-phase unpack (R2 A2/A7): ledger OPENING (fsync) → strict decode → caller swaps the item in the same
-     * tick → OPENED after the next world saves. On any error the parcel stays sealed.
-     */
     public static Opened open(ServerState st, ItemStack parcel, RegistryAccess registries) {
         Data d = read(parcel);
         if (d == null) {
@@ -249,10 +231,6 @@ public final class Parcels {
                 (long) decoded.stack().getCount());
     }
 
-    /**
-     * Decodes a parcel's payload without touching the ledger (inspection, crash-harness counting). Returns the
-     * decoded stack or an error; never changes anything.
-     */
     public static Stacks.Decoded peek(ServerState st, ItemStack parcel, RegistryAccess registries) {
         Data d = read(parcel);
         if (d == null) {
@@ -272,7 +250,6 @@ public final class Parcels {
         return Stacks.decodeStrict(item, dataVersion, registries);
     }
 
-    /** Undoes {@link #open} when the item could not be handed over (back to SEALED). */
     public static void abort(ServerState st, ItemStack parcel, String reason) {
         Data d = read(parcel);
         if (d != null) {
@@ -284,10 +261,6 @@ public final class Parcels {
         }
     }
 
-    /**
-     * Op recovery (R2 A2): rebuilds a parcel item from the payload store. Only for SEALED ledger entries (a parcel
-     * that was opened must be resealed explicitly first), so the same contents cannot exist twice by accident.
-     */
     @Nullable
     public static ItemStack recover(ServerState st, UUID uuid, Translations t, RegistryAccess registries)
             throws IOException {

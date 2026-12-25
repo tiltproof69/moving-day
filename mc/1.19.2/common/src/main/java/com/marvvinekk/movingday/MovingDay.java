@@ -6,9 +6,6 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.SharedConstants;
 import org.slf4j.Logger;
 
-/**
- * Loader-independent entry point for Minecraft 1.21.1.
- */
 public final class MovingDay {
     public static final Logger LOG = LogUtils.getLogger();
 
@@ -37,7 +34,6 @@ public final class MovingDay {
         return SharedConstants.getCurrentVersion().getName();
     }
 
-    /** One line identifying this build: "Moving Day 1.0.0 (NeoForge, Minecraft 1.21.1)". */
     public static String versionLine() {
         return MovingDayCore.MOD_NAME + " " + platform().modVersion()
                 + " (" + platform().loaderName() + ", Minecraft " + minecraftVersion() + ")";

@@ -1,4 +1,3 @@
-# Plays Moving Day in a real singleplayer game on every version. See tools/prod-smoke/singleplayer_smoke.py.
 name: singleplayer
 
 on:

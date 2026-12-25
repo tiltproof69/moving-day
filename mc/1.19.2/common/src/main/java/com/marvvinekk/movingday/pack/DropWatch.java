@@ -12,12 +12,6 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.AABB;
 
-/**
- * Detects anything a block drops while Moving Day removes it (SPEC 4.5 step 5, R2 R1). Two sources: the loaders'
- * entity-join events (anywhere in the level, while the watch is open) and a before/after diff of item entities
- * around the block (catches entities added to sections that are not tracked yet). The whole watch runs
- * synchronously on the server thread, so nothing else can spawn entities meanwhile.
- */
 public final class DropWatch implements AutoCloseable {
     private static DropWatch active;
 
@@ -46,7 +40,6 @@ public final class DropWatch implements AutoCloseable {
         return e instanceof ItemEntity || e instanceof ExperienceOrb;
     }
 
-    /** Loader hook: entity joined a level. */
     public static void onEntityJoin(Entity entity) {
         DropWatch w = active;
         if (w != null && isDrop(entity) && entity.getLevel() == w.level && !w.caught.contains(entity)) {
@@ -54,7 +47,6 @@ public final class DropWatch implements AutoCloseable {
         }
     }
 
-    /** Everything dropped so far. */
     public List<Entity> drops() {
         for (Entity e : level.getEntitiesOfClass(Entity.class, box, DropWatch::isDrop)) {
             if (!before.contains(e.getUUID()) && !caught.contains(e)) {
@@ -64,7 +56,6 @@ public final class DropWatch implements AutoCloseable {
         return caught;
     }
 
-    /** Removes every dropped entity (used when the block is rolled back). */
     public void discardDrops() {
         for (Entity e : drops()) {
             e.discard();

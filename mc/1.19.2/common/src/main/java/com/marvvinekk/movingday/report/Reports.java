@@ -24,7 +24,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
-/** Result card in chat and the Markdown report file (SPEC 4.7). */
 public final class Reports {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
             .withZone(ZoneId.systemDefault());
@@ -37,7 +36,6 @@ public final class Reports {
         return st.reportsDir.resolve(DAY.format(when) + "-" + s.batchId() + ".md");
     }
 
-    /** Writes the Markdown report (English: it is meant for changelogs) and tells the actor and ops. */
     public static void announce(ServerState st, BatchSummary s, @Nullable ServerPlayer actor, boolean cancelled) {
         try {
             AtomicFiles.writeString(file(st, s), ReportText.markdown(s, Translations.forLanguage("en_us"),
@@ -52,7 +50,6 @@ public final class Reports {
         }
     }
 
-    /** "Moving Day packed 1,284 items from 27 containers into 14 crates. 0 items lost." + hover/click. */
     public static MutableComponent card(BatchSummary s, Translations t, boolean op, boolean cancelled) {
         MutableComponent hover = Component.empty();
         hover.append(Texts.tr(t, "movingday.report.hover.top"));
@@ -93,7 +90,6 @@ public final class Reports {
         return null;
     }
 
-    /** Detailed listing for {@code /movingday report <batch>}: every place with clickable coordinates. */
     public static void details(ServerState st, BatchSummary s, Translations t, boolean op,
                                java.util.function.Consumer<Component> out) {
         out.accept(card(s, t, op, false));
@@ -114,7 +110,6 @@ public final class Reports {
         out.accept(Texts.tr(t, "movingday.report.file", file(st, s).toString()).withStyle(ChatFormatting.GRAY));
     }
 
-    /** The latest finished batch, or the named one. */
     @Nullable
     public static BatchSummary find(ServerState st, @Nullable String batchId) throws IOException {
         List<Journal.Batch> all = Journal.readAll(st.journalDir);

@@ -24,14 +24,12 @@ loom {
         }
     }
     runs {
-        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
         server {
             server()
             configName = 'Fabric Server (26.1.2)'
             ideConfigGenerated(true)
             runDir('runs/server')
         }
-        // Dedicated server with the testmod, for manual testing.
         testmodServer {
             server()
             configName = 'Fabric Testmod Server (26.1.2)'
@@ -39,7 +37,6 @@ loom {
             source(sourceSets.testmod)
             runDir('runs/testmod-server')
         }
-        // Dedicated server with the testmod for tools/crash-harness.
         crashServer {
             server()
             configName = 'Fabric Crash Harness Server (26.1.2)'
@@ -61,13 +58,11 @@ loom {
             ideConfigGenerated(true)
             source(sourceSets.testmod)
             runDir('runs/client')
-            if (project.hasProperty('openWorld')) {   // tools/prod-smoke/singleplayer_smoke.py
+            if (project.hasProperty('openWorld')) {
                 programArgs('--quickPlaySingleplayer', project.property('openWorld') as String)
             }
         }
     }
 }
 
-// Publishing (P8): CurseForge, Modrinth and the GitHub release; every task is a dry run unless
-// -Pmovingday.publish=true. See <repo>/gradle/publishing.gradle.
 apply from: new File(repoRoot as File, 'gradle/publishing.gradle')

@@ -13,12 +13,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * {@code /movingday pack me} and auto mode on join (SPEC 4.5 "Items", 4.9): leaving stacks in the inventory
- * (armour and offhand included) and the ender chest are replaced in their own slot by their parcel or
- * replacement. Parcels from nested containers go to the inventory; if it is full they are dropped at the player
- * as guarded item entities (cannot burn, explode or despawn).
- */
 public final class PlayerPacker {
     private PlayerPacker() {
     }
@@ -65,7 +59,6 @@ public final class PlayerPacker {
                 proc.failures);
     }
 
-    /** Dry run: would anything change? */
     public static boolean hasWork(ServerState st, ServerPlayer player, RegistryAccess reg) {
         ItemProcessor dry = new ItemProcessor(st, st.plans.index(), "dry", Texts.lang(player), reg, true);
         for (Container c : List.of(player.getInventory(), player.getEnderChestInventory())) {

@@ -28,22 +28,18 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-/** NeoForge 1.21.1 entry point: wires NeoForge events to {@link CommonEvents}. Registers nothing in registries. */
 @Mod(MovingDayCore.MOD_ID)
 public final class MovingDayNeoForge {
     public MovingDayNeoForge(IEventBus modBus, ModContainer container) {
         MovingDay.init(new NeoForgePlatform(container));
         var bus = NeoForge.EVENT_BUS;
         bus.addListener((RegisterCommandsEvent e) -> MovingDayCommands.register(e.getDispatcher()));
-        // AboutToStart runs before loadLevel(): ServerStartingEvent comes after the spawn and force-loaded chunks
-        // have loaded (DedicatedServer.initServer l.191 vs l.230), and their load events would be missed.
         bus.addListener((ServerAboutToStartEvent e) -> CommonEvents.serverStarting(e.getServer()));
         bus.addListener((ServerStartedEvent e) -> CommonEvents.serverStarted(e.getServer()));
         bus.addListener((ServerStoppingEvent e) -> CommonEvents.serverStopping(e.getServer()));
         bus.addListener((ServerStoppedEvent e) -> CommonEvents.serverStopped(e.getServer()));
         bus.addListener((ServerTickEvent.Post e) -> CommonEvents.serverTick(e.getServer()));
         bus.addListener((LevelEvent.Save e) -> {
-            // fired after the level's chunks were handed to the writer; once per level, react to the overworld
             if (e.getLevel() instanceof ServerLevel l && l.dimension() == Level.OVERWORLD) {
                 CommonEvents.worldSaved(l.getServer(), false);
             }

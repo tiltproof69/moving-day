@@ -32,7 +32,6 @@ class ConservationTest {
         assertFalse(dup.ok());
         assertEquals(1, dup.extra().count("stone"));
 
-        // Same total, different data: an NBT change is not conservation.
         Conservation.Result changed = Conservation.check(Multiset.of().add("sword{dmg:0}", 1),
                 Multiset.of().add("sword{dmg:5}", 1), Multiset.of());
         assertFalse(changed.ok());
@@ -75,14 +74,12 @@ class ConservationTest {
 
     @Test
     void cratePlannerReservesSlipSlotAndRespectsBudget() {
-        // 26 stacks fit in the first crate next to the slip.
         assertEquals(1, CratePlanner.crateCount(List.of(new CratePlanner.ItemGroup("stone", 26 * 64, 64, 50)), List.of()));
         assertEquals(2, CratePlanner.crateCount(List.of(new CratePlanner.ItemGroup("stone", 27 * 64, 64, 50)), List.of()));
         List<CratePlanner.Crate> crates = CratePlanner.plan(List.of(), List.of());
         assertEquals(1, crates.size(), "an empty container still gets one crate for the slip");
         assertTrue(crates.get(0).hasSlip());
 
-        // Heavy NBT: 3 stacks of 600 KiB need 3 crates despite free slots.
         List<Integer> heavy = new ArrayList<>(List.of(600 * 1024, 600 * 1024, 600 * 1024));
         List<CratePlanner.Crate> h = CratePlanner.plan(List.of(), heavy);
         assertEquals(3, h.size());

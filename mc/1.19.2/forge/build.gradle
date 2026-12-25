@@ -30,19 +30,16 @@ legacyForge {
             systemProperty('forge.enabledGameTestNamespaces', 'movingday,movingday_testmod')
             ideName = "Forge ${it.name.capitalize()} (1.19.2)"
         }
-        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
         server {
             server()
             gameDirectory = file('runs/server')
             loadedMods = [mods.movingday]
         }
-        // Dedicated server with the testmod, for manual testing.
         testmodServer {
             server()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/testmod-server')
         }
-        // Dedicated server with the testmod for tools/crash-harness.
         crashServer {
             server()
             sourceSet = sourceSets.testmod
@@ -62,11 +59,8 @@ legacyForge {
     }
 }
 
-// The release jar is the reobfuscated (SRG) one.
 jar {
     finalizedBy('reobfJar')
 }
 
-// Publishing (P8): CurseForge, Modrinth and the GitHub release; every task is a dry run unless
-// -Pmovingday.publish=true. See <repo>/gradle/publishing.gradle.
 apply from: new File(repoRoot as File, 'gradle/publishing.gradle')

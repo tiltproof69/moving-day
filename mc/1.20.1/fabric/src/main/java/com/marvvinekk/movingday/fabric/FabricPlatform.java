@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public final class FabricPlatform implements Platform {
-    /** Client languages reported by players (captured by {@code ServerPlayerLanguageMixin}; keyed by UUID so a respawn keeps it). */
     private static final Map<UUID, String> LANGUAGES = new ConcurrentHashMap<>();
 
     public static void rememberLanguage(UUID player, String language) {
@@ -42,7 +41,6 @@ public final class FabricPlatform implements Platform {
         return LANGUAGES.get(player.getUUID());
     }
 
-    /** Set while our own simulated break runs, so our own warning listener ignores it. */
     static boolean simulating;
 
     private final ArchitecturyBreak architectury = ArchitecturyBreak.find();
@@ -83,17 +81,14 @@ public final class FabricPlatform implements Platform {
     @Override
     @Nullable
     public List<ItemStack> itemInventoryContents(ItemStack stack) {
-        // Fabric API 0.92 (1.20.1) has no item-held storage lookup (R2 A6): only vanilla shulker/bundle NBT is traversed.
         return null;
     }
 
-    /** Fluids only: Fabric has no energy API of its own (Team Reborn Energy is a third-party library). */
     @Override
     public boolean hasFluidOrEnergy(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
         return FluidStorage.SIDED.find(level, pos, state, be, null) != null;
     }
 
-    /** R2 A10: Fabric's BEFORE invoker, and Architectury's BREAK when present (its own mixin path). */
     @Override
     public boolean simulateBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         simulating = true;
@@ -108,11 +103,6 @@ public final class FabricPlatform implements Platform {
         }
     }
 
-    /**
-     * {@code dev.architectury.event.events.common.BlockEvent.BREAK.invoker().breakBlock(level, pos, state, player,
-     * null)} via reflection (no compile dependency). Signature verified against Architectury 13.0.12 sources.
-     * If the call fails the block is treated as not allowed.
-     */
     private record ArchitecturyBreak(Object event, Method invoker, Method breakBlock, Method isFalse) {
         @Nullable
         static ArchitecturyBreak find() {

@@ -2,10 +2,6 @@ package com.marvvinekk.movingday.core.plan;
 
 import java.util.List;
 
-/**
- * A validation finding. {@code key} is a translation key (see {@code assets/movingday/lang}); {@code args} fill
- * its {@code %s} placeholders. {@code path} points into the JSON, e.g. {@code leaving[2].replacement}.
- */
 public record Problem(Severity severity, String path, String key, List<String> args) {
     public enum Severity {
         ERROR, WARNING, INFO

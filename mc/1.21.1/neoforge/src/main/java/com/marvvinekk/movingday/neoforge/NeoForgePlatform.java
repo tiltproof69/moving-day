@@ -21,7 +21,6 @@ import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 final class NeoForgePlatform implements Platform {
-    /** Set while Moving Day posts its own simulated break event, so its own listener ignores it. */
     static boolean simulating;
 
     private final ModContainer container;
@@ -62,7 +61,6 @@ final class NeoForgePlatform implements Platform {
         if (h == null) {
             return null;
         }
-        // Side handlers, for mods whose side-less handler is read-only (see ItemHandlerInventory).
         List<IItemHandler> sides = new ArrayList<>();
         for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
             IItemHandler s = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, state, be, d);
@@ -96,7 +94,6 @@ final class NeoForgePlatform implements Platform {
                 || level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, state, be, null) != null;
     }
 
-    /** R2 A10: post our own {@code BlockEvent.BreakEvent}; never {@code CommonHooks.fireBlockBreak} (side effects). */
     @Override
     public boolean simulateBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         simulating = true;

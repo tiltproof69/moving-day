@@ -15,13 +15,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Append-only JSON-lines file. Every {@link #append} is written and flushed with {@code FileChannel.force(true)}
- * before it returns, so a record that was acknowledged survives a crash or power loss.
- *
- * <p>A crash can leave a torn last line (no trailing newline). Readers ignore it; the writer terminates it with a
- * newline before appending, so the next record is never glued to the torn bytes.
- */
 public final class AppendOnlyLog implements Closeable {
     private final Path file;
     private final FileChannel channel;
@@ -41,7 +34,6 @@ public final class AppendOnlyLog implements Closeable {
                 ByteBuffer last = ByteBuffer.allocate(1);
                 ch.read(last, size - 1);
                 if (last.get(0) != '\n') {
-                    // Torn record from a crash: close it off so it stays a single unparseable line.
                     ch.write(ByteBuffer.wrap(new byte[] {'\n'}), size);
                     ch.force(true);
                 }
@@ -58,7 +50,6 @@ public final class AppendOnlyLog implements Closeable {
         return file;
     }
 
-    /** Appends one record (serialized as a single JSON line) and forces it to disk. */
     public synchronized void append(Map<String, Object> record) throws IOException {
         String line = Json.write(record);
         if (line.indexOf('\n') >= 0) {
@@ -76,12 +67,9 @@ public final class AppendOnlyLog implements Closeable {
         channel.close();
     }
 
-    /** Result of reading a log: the valid records plus counts of what had to be skipped. */
     public static final class ReadResult {
         public final List<Map<String, Object>> records;
-        /** Lines that were complete but not valid JSON objects (corruption). */
         public final int corruptLines;
-        /** 1 if the file ended with an unterminated record (crash during append), else 0. */
         public final int tornTail;
 
         ReadResult(List<Map<String, Object>> records, int corruptLines, int tornTail) {

@@ -30,7 +30,6 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,11 +46,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 
-/**
- * Packing GameTests (SPEC 8). Loader-independent bodies; each loader has a holder with its own annotations.
- * Every test uses the same test plan (it is global): the testmod is leaving, {@code old_ingot} is swapped for
- * iron, and the {@code #movingday_testmod:leaving} tag is warn-only.
- */
 public final class PackTests {
     static final String PLAN = """
             {
@@ -83,17 +77,11 @@ public final class PackTests {
         return Translations.forLanguage("en_us");
     }
 
-    /** 1.19.2: {@code GameTestHelper.getBlockEntity} is not generic. */
     @SuppressWarnings("unchecked")
     static <T extends BlockEntity> T be(GameTestHelper h, BlockPos pos) {
         return (T) h.getBlockEntity(pos);
     }
 
-    /**
-     * A mock player whose connection swallows packets (embedded channel). 1.19.2: {@code PlayerList.placeNewPlayer}
-     * reads the profile cache, which the GameTest server does not have, so the player only gets a connection and is
-     * placed in the level directly (it is not in the player list).
-     */
     static ServerPlayer mockPlayer(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-mock-player"), null);
@@ -104,7 +92,6 @@ public final class PackTests {
         return player;
     }
 
-    /** 1.19.2: {@code GameTestHelper.getBounds} is private; the "empty" template is 8x8x8. */
     static AABB bounds(GameTestHelper h) {
         return new AABB(h.absolutePos(BlockPos.ZERO)).minmax(new AABB(h.absolutePos(new BlockPos(7, 7, 7))));
     }
@@ -123,7 +110,6 @@ public final class PackTests {
         }
     }
 
-    /** All crates inside the test area (crates go to the source position first, then straight up). */
     static List<BarrelBlockEntity> crates(GameTestHelper h) {
         List<BarrelBlockEntity> out = new ArrayList<>();
         AABB box = bounds(h);
@@ -137,7 +123,6 @@ public final class PackTests {
         return out;
     }
 
-    /** Crate contents without packing slips. */
     static List<ItemStack> crateItems(List<BarrelBlockEntity> crates) {
         List<ItemStack> out = new ArrayList<>();
         for (BarrelBlockEntity c : crates) {
@@ -192,9 +177,6 @@ public final class PackTests {
         return g;
     }
 
-    // ---------------------------------------------------------------------------------------------------------
-
-    /** A filled container: crate contents equal the snapshot, the block itself is parcelled. */
     public static void packFilledContainer(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.testChest);
         TestChestBlockEntity chest = be(h, SOURCE);
@@ -215,7 +197,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** A machine slot that cannot be extracted stays inside the block parcel; conservation holds. */
     public static void machineLockedSlot(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.machine);
         MachineBlockEntity m = be(h, SOURCE);
@@ -240,7 +221,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** A block that spills on removal is put back exactly; nothing is duplicated. */
     public static void dropsOnRemovalRollsBack(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.dropperChest);
         TestChestBlockEntity chest = be(h, SOURCE);
@@ -256,7 +236,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Storage that lives outside the block entities is never emptied: every part is sealed. */
     public static void sharedHandlerSealed(GameTestHelper h) {
         SharedBlockEntity.SHARED.clearContent();
         SharedBlockEntity.SHARED.setItem(0, new ItemStack(Items.DIAMOND, 5));
@@ -282,8 +261,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** A leaving item inside a shulker box inside a vanilla chest is parcelled; the parcel comes out of the shulker
-     * into a free slot of the chest (parcels are never written into nested containers). */
     public static void nestedShulker(GameTestHelper h) {
         h.setBlock(SOURCE, Blocks.CHEST);
         ChestBlockEntity chest = be(h, SOURCE);
@@ -310,7 +287,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** More stacks than one crate holds: further crates in the same chunk column, totals unchanged. */
     public static void overflowChaining(GameTestHelper h) {
         Item[] kinds = {Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.DIRT, Items.COBBLESTONE,
                 Items.OAK_PLANKS, Items.SPRUCE_PLANKS, Items.BIRCH_PLANKS, Items.SAND, Items.GRAVEL, Items.GOLD_ORE,
@@ -338,7 +314,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Parcel → unpack gives the identical stack back. */
     public static void parcelRoundTrip(GameTestHelper h) throws Exception {
         ServerState st = state();
         ItemStack original = gadget(7);
@@ -352,7 +327,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Strict decoding refuses what lenient decoding would silently drop. */
     public static void strictDecodeRefuses(GameTestHelper h) {
         int dv = Stacks.currentDataVersion();
         CompoundTag good = Stacks.save(gadget(3), reg(h));
@@ -362,7 +336,6 @@ public final class PackTests {
         unknownItem.putString("id", "movingday_testmod:no_such_item");
         Check.assertTrue(h, Stacks.decodeStrict(unknownItem, dv, reg(h)).error() != null, "unknown item accepted");
 
-        // 1.19.2 (R2 A7): ItemStack.of silently turns a missing or zero count into air; strict decoding refuses it.
         CompoundTag noCount = good.copy();
         noCount.remove("Count");
         Check.assertTrue(h, Stacks.decodeStrict(noCount, dv, reg(h)).error() != null, "stack without a count accepted");
@@ -374,7 +347,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Opening is two-phase: a copy is refused while the open is pending and after it is confirmed. */
     public static void twoPhaseOpenAndCreativeCopy(GameTestHelper h) throws Exception {
         ServerState st = state();
         ItemStack parcel = Parcels.create(st, gadget(1), "gametest", en(), false, reg(h));
@@ -394,7 +366,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Swap replaces the item in place (count kept). */
     public static void swapInPlace(GameTestHelper h) {
         h.setBlock(SOURCE, Blocks.CHEST);
         ChestBlockEntity chest = be(h, SOURCE);
@@ -407,7 +378,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** A player who may not break the block cannot pack it. */
     public static void permissionRefusal(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.testChest);
         TestChestBlockEntity chest = be(h, SOURCE);
@@ -433,7 +403,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** A payload over the inline limit goes to the payload store and still round-trips. */
     public static void bigPayloadStore(GameTestHelper h) throws Exception {
         ServerState st = state();
         ItemStack big = gadget(9);
@@ -447,7 +416,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** Oversized stacks are split to at most min(max stack size, 64) per slot; totals unchanged. */
     public static void countSplitting(GameTestHelper h) {
         h.setBlock(SOURCE, TestmodContent.testChest);
         TestChestBlockEntity chest = be(h, SOURCE);
@@ -467,7 +435,6 @@ public final class PackTests {
         h.succeed();
     }
 
-    /** The tag entry is more specific than the mod entry: warn only, the block stays. */
     public static void tagEntryWins(GameTestHelper h) {
         ServerState st = state();
         h.setBlock(SOURCE, TestmodContent.taggedBlock);

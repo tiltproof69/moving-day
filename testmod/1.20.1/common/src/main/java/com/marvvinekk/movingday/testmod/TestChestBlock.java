@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-/** A plain 27-slot container from the leaving mod (vanilla {@code Container}, no loader capability). */
 public class TestChestBlock extends BaseEntityBlock {
     public TestChestBlock(Properties properties) {
         super(properties);

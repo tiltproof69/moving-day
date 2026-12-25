@@ -1,15 +1,4 @@
 #!/usr/bin/env python3
-"""Plays Moving Day in a real singleplayer game (client with its integrated server) and counts the items afterwards.
-
-1. a dedicated server with the release jar makes a world with filled vanilla containers that a plan marks as leaving
-2. the game client opens that world; a data pack scans, packs everything and opens a block parcel in the player's hand
-3. the client is closed like a player would (window close), so the world is saved by the integrated server
-4. the dedicated server opens the world again and the items are counted with vanilla commands
-
-  singleplayer_smoke.py --mc 1.21.1 --build 1.21.1 --loader neoforge --loader-version 21.1.268 --jar path/to/movingday.jar
-
-Needs a display (CI: xvfb), openbox and wmctrl. Running it means you accept the Minecraft EULA. Exit code 0 when all checks passed.
-"""
 import argparse, gzip, json, os, shutil, struct, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -20,7 +9,6 @@ CHESTS = [(2, "minecraft:trapped_chest", "diamond", 48), (6, "minecraft:dispense
 PLAN = {"formatVersion": 1, "pack": {"name": "Smoke", "version": "1.0"}, "leaving": [
     {"match": "block:" + b, "removedIn": "2.0", "blocks": "pack", "items": "parcel"}
     for b in sorted({c[1] for c in CHESTS})] + [{"match": "item:minecraft:nether_star", "removedIn": "2.0", "items": "parcel"}]}
-# --mods: blocks whose contents can only travel inside the parcel. Opened in game, the item must still hold them.
 MODDED = [(18, "mekanism:basic_fluid_tank", '{fluid_tanks:[{tank:0b,stored:{id:"minecraft:lava",amount:4321}}]}', b"amount", 4321, ">i"),
           (22, "mekanism:basic_energy_cube", "{energy_containers:[{container:0b,stored:123457L}]}", b"stored", 123457, ">q"),
           (26, "create:fluid_tank", '{TankContent:{Fluid:{id:"minecraft:water",amount:3210}}}', b"amount", 3210, ">i")]
@@ -32,7 +20,6 @@ STEPS = {
     140: ["movingday scan loaded", "say SMOKE scanned"],
     200: ["movingday pack loaded"],
     260: ["movingday pack loaded confirm i-have-a-backup", "say SMOKE pack started"],
-    # 1000: only reached once every block is a barrel (see tick)
     1000: ["item replace entity @a weapon.offhand from block 2 100 8 container.1",
            "item replace entity @a hotbar.1 from block 6 100 8 container.1"],
     1020: ["execute as @a at @s run movingday unpack me"],
@@ -43,7 +30,6 @@ STEPS = {
 
 def datapack(world):
     root = world / "datapacks" / "smoke"
-    # both folder spellings (1.21 renamed them) and every pack format
     for functions, tags in (("functions", "tags/functions"), ("function", "tags/function")):
         d = root / "data" / "smoke" / functions
         d.mkdir(parents=True)
@@ -114,7 +100,7 @@ def main():
     (root / "pack.mcmeta").write_text(json.dumps({"pack": {"description": "smoke", "pack_format": major,
         **({"min_format": major, "max_format": major} if major >= 82 else {})}}))
     game = Path("mc") / args.build / args.loader / "runs" / "client"
-    shutil.rmtree(game, ignore_errors=True)   # CI checkout only: never exists before
+    shutil.rmtree(game, ignore_errors=True)
     (game / "saves").mkdir(parents=True)
     shutil.copytree(world, game / "saves" / "smoke")
     shutil.copytree(work / "config" / "movingday", game / "config" / "movingday")
@@ -123,17 +109,17 @@ def main():
     (game / "options.txt").write_text("\n".join(["pauseOnLostFocus:false", "onboardAccessibility:false", "tutorialStep:none",
         "narrator:0", "renderDistance:3", "simulationDistance:5", "maxFps:20", "skipMultiplayerWarning:true",
         "joinedFirstServer:true", "graphicsMode:0", "soundCategory_master:0.0"]) + "\n")
-    if args.loader == "neoforge":   # the loader's splash window needs a real graphics driver, the game itself does not
+    if args.loader == "neoforge":
         (game / "config" / "fml.toml").write_text("earlyWindowControl = false\n")
     env = dict(os.environ, MOVINGDAY_OPEN_WORLD="smoke")
-    env["JAVA_TOOL_OPTIONS"] = "-Drenderpearl.vulkan.allowcpudevice=true"   # Minecraft 26.4 skips software graphics without it
+    env["JAVA_TOOL_OPTIONS"] = "-Drenderpearl.vulkan.allowcpudevice=true"
     if args.loader == "fabric":
-        env.pop("CI", None)   # with CI set, Fabric Loom starts the game on a virtual screen of its own
+        env.pop("CI", None)
     if args.gradle_java:
         env["JAVA_HOME"] = args.gradle_java
-    wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # closes windows like a desktop does
+    wm = subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     log = work / "console-client.log"
-    for attempt in range(4):   # downloading the game assets sometimes fails on CI
+    for attempt in range(4):
         client = subprocess.Popen(["./gradlew", f":{args.loader}:runClient", "-PopenWorld=smoke", "--no-daemon", "--console=plain"],
                                   cwd=Path("mc") / args.build, env=env, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
         start_by = time.time() + 900
@@ -155,7 +141,7 @@ def main():
         ps.fail("the singleplayer game never finished the test steps")
         print("\n".join(log.read_text("utf-8", "replace").splitlines()[-90:]))
     time.sleep(3)
-    for attempt in range(10):   # ask politely, like clicking the X, until the game starts to stop
+    for attempt in range(10):
         if "Stopping" in log.read_text("utf-8", "replace") or client.poll() is not None:
             break
         windows = subprocess.run(["wmctrl", "-l"], capture_output=True, text=True)
@@ -191,7 +177,6 @@ def main():
                 s.rcon(f"data get block {x} 100 8")
         s.stop()
         s.check_log()
-        # the player's own inventory: both block parcels were opened back into the original blocks
         raw = b""
         for f in list(world.rglob("*.dat")):
             if "playerdata" in f.parts or "players" in f.parts:

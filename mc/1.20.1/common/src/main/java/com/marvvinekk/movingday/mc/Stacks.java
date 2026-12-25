@@ -18,10 +18,6 @@ import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Item stack helpers for 1.20.1 (NBT era, R2 A7). The {@code registries} parameters are kept so that the code that
- * calls these helpers is the same on every version; 1.20.1 item NBT does not need them.
- */
 public final class Stacks {
     private Stacks() {
     }
@@ -38,7 +34,6 @@ public final class Stacks {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
     }
 
-    /** Canonical key: item id + item NBT with sorted keys. Same key ⇔ same item and same tag. */
     public static String key(ItemStack stack, HolderLookup.Provider registries) {
         CompoundTag tag = stack.getTag();
         if (tag == null || tag.isEmpty()) {
@@ -57,7 +52,6 @@ public final class Stacks {
         return m;
     }
 
-    /** Groups equal stacks (same key) and sums counts, keeping first-seen order. */
     public static List<ItemStack> group(List<ItemStack> stacks, HolderLookup.Provider registries) {
         Map<String, ItemStack> byKey = new LinkedHashMap<>();
         Map<String, Long> counts = new LinkedHashMap<>();
@@ -78,7 +72,6 @@ public final class Stacks {
         return out;
     }
 
-    /** Splits every stack to at most {@code min(maxStackSize, 64)} (R2 R9; also keeps the NBT byte Count valid). */
     public static List<ItemStack> split(List<ItemStack> stacks) {
         List<ItemStack> out = new ArrayList<>();
         for (ItemStack s : stacks) {
@@ -92,10 +85,6 @@ public final class Stacks {
         return out;
     }
 
-    /**
-     * Serializes a stack. ≤1.20.4 stores {@code Count} as a byte, so the count must be ≤ 127 (callers split to ≤ 64
-     * first). On Forge the patched {@code save} also writes {@code ForgeCaps} (R2 A6).
-     */
     public static CompoundTag save(ItemStack stack, HolderLookup.Provider registries) {
         if (stack.getCount() > Byte.MAX_VALUE) {
             throw new IllegalArgumentException("stack count " + stack.getCount() + " does not fit the NBT byte");
@@ -113,11 +102,6 @@ public final class Stacks {
         }
     }
 
-    /**
-     * Strict decode for ≤1.20.4 (R2 A7): DataFixerUpper from {@code dataVersion}, then {@code ItemStack.of}. Accepted
-     * only if the result is not empty, its registry id equals the stored id (an unknown id silently becomes air) and
-     * the count is the stored count.
-     */
     public static Decoded decodeStrict(CompoundTag tag, int dataVersion, HolderLookup.Provider registries) {
         CompoundTag input = tag.copy();
         int current = currentDataVersion();

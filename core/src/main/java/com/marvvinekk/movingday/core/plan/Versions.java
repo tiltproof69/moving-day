@@ -2,7 +2,6 @@ package com.marvvinekk.movingday.core.plan;
 
 import java.util.regex.Pattern;
 
-/** Pack version strings ("5.3", "6.0.1", "1.2-beta"): validation and ordering. */
 public final class Versions {
     public static final Pattern VALID = Pattern.compile("[0-9A-Za-z][0-9A-Za-z._+-]{0,31}");
 
@@ -13,10 +12,6 @@ public final class Versions {
         return v != null && VALID.matcher(v).matches();
     }
 
-    /**
-     * Compares dot/dash separated versions part by part; numeric parts numerically, others as text. A version
-     * with a pre-release suffix sorts before the plain version ("6.0-beta" &lt; "6.0").
-     */
     public static int compare(String a, String b) {
         String[] pa = stripBuild(a).split("\\.");
         String[] pb = stripBuild(b).split("\\.");
@@ -32,7 +27,6 @@ public final class Versions {
         return 0;
     }
 
-    /** Build metadata ("+build.5") never affects ordering (semver rule). */
     private static String stripBuild(String v) {
         int plus = v.indexOf('+');
         return plus < 0 ? v : v.substring(0, plus);

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class PlanReaderTest {
-    /** The example from SPEC 4.1, comments included. */
     static final String SPEC_EXAMPLE = """
             {
               "$schema": "https://raw.githubusercontent.com/tiltproof69/moving-day/main/schema/plan.schema.json",

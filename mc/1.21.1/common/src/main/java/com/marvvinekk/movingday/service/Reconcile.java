@@ -20,10 +20,6 @@ import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Unfinished batches checked against the world (SPEC 4.7, R2 A11). Only loaded chunks are inspected; nothing is
- * changed and nothing is re-executed.
- */
 public final class Reconcile {
     private Reconcile() {
     }

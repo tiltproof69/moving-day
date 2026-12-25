@@ -4,7 +4,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Locale;
 
-/** Remote plan URLs are HTTPS only, with a host, no credentials. */
 public final class RemoteUrls {
     private RemoteUrls() {
     }

@@ -25,20 +25,16 @@ neoForge {
         configureEach {
             ideName = "NeoForge ${it.name.capitalize()} (26.4)"
         }
-        // Dedicated server with Moving Day only (what a real server runs; vanilla clients must be able to join).
         server {
             server()
             gameDirectory = file('runs/server')
             loadedMods = [mods.movingday]
         }
-        // Dedicated server with the testmod, for manual testing.
         testmodServer {
             server()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/testmod-server')
         }
-        // Dedicated server with the testmod for tools/crash-harness (the harness writes server.properties, eula.txt and
-        // config into the game directory, then kills the process tree at random points).
         crashServer {
             server()
             sourceSet = sourceSets.testmod
@@ -49,23 +45,19 @@ neoForge {
             type = 'gameTestServer'
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/gametest')
-            // vanilla GameTestMain option: per-test JUnit XML
             programArguments.addAll('--report', file('build/gametest/junit.xml').absolutePath)
         }
         client {
             client()
             sourceSet = sourceSets.testmod
             gameDirectory = file('runs/client')
-            if (project.hasProperty('openWorld')) {   // tools/prod-smoke/singleplayer_smoke.py
+            if (project.hasProperty('openWorld')) {
                 programArguments.addAll('--quickPlaySingleplayer', project.property('openWorld') as String)
             }
         }
     }
 }
 
-// the vanilla JUnit reporter does not create parent directories
 tasks.matching { it.name == 'runGameTestServer' }.configureEach { doFirst { file('build/gametest').mkdirs() } }
 
-// Publishing (P8): CurseForge, Modrinth and the GitHub release; every task is a dry run unless
-// -Pmovingday.publish=true. See <repo>/gradle/publishing.gradle.
 apply from: new File(repoRoot as File, 'gradle/publishing.gradle')

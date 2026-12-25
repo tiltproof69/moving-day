@@ -11,7 +11,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
-/** {@code scan loaded} and the dry-run of {@code pack loaded}: a throttled, read-only job over loaded chunks. */
 public final class ScanJob implements JobScheduler.Job {
     private record ChunkTask(ResourceKey<Level> dim, long chunk) {
     }

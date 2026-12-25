@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** "Leaving soon" card on login and rate-limited action-bar warnings (SPEC 4.3). */
 public final class Warnings {
     private static final long ACTION_BAR_COOLDOWN_TICKS = 60;
     private static final int MAX_CARD_LINES = 5;
@@ -27,7 +26,6 @@ public final class Warnings {
     private final Map<UUID, Long> lastCard = new HashMap<>();
     private final Map<UUID, Long> lastActionBar = new HashMap<>();
 
-    /** Sends the card if any leaving entry applies and the cooldown passed. */
     public void loginCard(ServerState st, ServerPlayer player) {
         Plan plan = st.plans.effective();
         if (plan.leaving().isEmpty() || !plan.reminders().onLogin()) {
@@ -88,7 +86,6 @@ public final class Warnings {
         return line;
     }
 
-    /** Human description of a match: the mod's display name, or the id. */
     public static String describe(Match m) {
         return m.kind() == Match.Kind.MOD ? MovingDay.platform().modName(m.value()) : m.value();
     }
@@ -102,7 +99,6 @@ public final class Warnings {
         return false;
     }
 
-    /** Right-click / place / break on a leaving block. */
     public void block(ServerState st, ServerPlayer player, BlockState state) {
         LeavingEntry e = Leaving.forBlock(st.plans.index(), state);
         if (e == null || rateLimited(player, st.ticks())) {
@@ -114,7 +110,6 @@ public final class Warnings {
                 : Texts.tr(t, "movingday.warn.block", name, e.removedIn())).withStyle(ChatFormatting.GOLD), true);
     }
 
-    /** Using, picking up or crafting a leaving item. */
     public void item(ServerState st, ServerPlayer player, ItemStack stack) {
         if (stack.isEmpty() || Parcels.isParcel(stack)) {
             return;

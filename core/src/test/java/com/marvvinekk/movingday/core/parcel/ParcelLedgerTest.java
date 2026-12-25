@@ -56,7 +56,6 @@ class ParcelLedgerTest {
         try (ParcelLedger l = ParcelLedger.open(ledgerFile())) {
             l.seal(u, "es:chest", 1, "b", null, false);
             l.beginOpen(u);
-            // crash: no world save, no confirm
         }
         try (ParcelLedger l = ParcelLedger.open(ledgerFile())) {
             assertEquals(1, l.revertedAtStartup());
@@ -87,7 +86,6 @@ class ParcelLedgerTest {
             l.beginOpen(b);
             l.confirmAfterSave();
         }
-        // Truncate the last record in half: the OPENED for b is torn.
         long size = Files.size(ledgerFile());
         try (FileChannel ch = FileChannel.open(ledgerFile(), StandardOpenOption.WRITE)) {
             ch.truncate(size - 20);
@@ -96,7 +94,6 @@ class ParcelLedgerTest {
         try (ParcelLedger l = ParcelLedger.open(ledgerFile())) {
             assertEquals(1, l.skippedRecords());
             assertSame(ParcelState.SEALED, l.get(a).state());
-            // b's last durable state was OPENING → reverted to SEALED; never silently OPENED.
             assertSame(ParcelState.SEALED, l.get(b).state());
             UUID c = UUID.randomUUID();
             l.seal(c, "es:c", 1, "b", null, false);

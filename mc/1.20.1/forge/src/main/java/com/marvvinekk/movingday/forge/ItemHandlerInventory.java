@@ -6,16 +6,6 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.items.IItemHandler;
 
-/**
- * Forge 1.20.1 {@link IItemHandler} (no transactions, R2 A1 step 2): per slot simulate then execute, looping
- * until empty or no progress; rollback re-inserts and returns whatever was refused.
- *
- * <p>The side-less handler ({@code primary}) is what the block shows as a whole: it gives the identity and every
- * snapshot, so conservation compares against all of its contents. Some mods (Mekanism) make that handler
- * read-only and only let items out through a side. When the primary handler still holds items after extracting
- * from it, the side handlers are tried as well; each extracted stack remembers its handler and slot so a rollback
- * puts it back the way it came.
- */
 final class ItemHandlerInventory implements BlockInventory {
     private static final int MAX_CALLS_PER_SLOT = 4096;
 

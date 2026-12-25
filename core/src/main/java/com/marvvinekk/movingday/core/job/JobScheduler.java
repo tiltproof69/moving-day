@@ -6,18 +6,10 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.LongSupplier;
 
-/**
- * Throttled job queue (SPEC 4.5 "Throttling"), called once per server tick on the server thread. Work units of the
- * active jobs run round-robin until {@code tickBudgetNanos} or {@code maxUnitsPerTick} is used up. While TPS is
- * below {@code minTps} nothing runs. Zero cost when no job is queued.
- */
 public final class JobScheduler {
-    /** A unit of work is typically one block. */
     public interface Job {
-        /** Runs one unit. Returns false when the job has nothing left to do. */
         boolean step();
 
-        /** Called once when the job finished or was cancelled. */
         default void finish(boolean cancelled) {
         }
 
@@ -57,7 +49,6 @@ public final class JobScheduler {
         return new ArrayList<>(jobs);
     }
 
-    /** Cancels a job by id. Returns true if it was queued. */
     public boolean cancel(String id) {
         for (Job j : jobs) {
             if (j.id().equals(id)) {

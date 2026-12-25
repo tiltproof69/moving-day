@@ -6,13 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-/**
- * Fast lookup of the entry that applies to an item or block. When several entries match, the most specific one
- * wins ({@code item:}/{@code block:} over {@code tag:} over {@code mod:}); on a tie the earlier entry wins, and
- * local entries always come before remote ones after {@link PlanMerger}.
- *
- * <p>A {@code block:} entry also applies to the item with the same id (the block's item leaves with it).
- */
 public final class PlanIndex {
     private final Plan plan;
     private final Map<String, LeavingEntry> byMod = new HashMap<>();
@@ -50,7 +43,6 @@ public final class PlanIndex {
         return plan.leaving().isEmpty();
     }
 
-    /** Entry for an item id, or null. {@code hasTag} answers "is this item in tag X". */
     public LeavingEntry forItem(String itemId, Predicate<String> hasTag) {
         LeavingEntry e = byItem.get(itemId);
         if (e == null) {
@@ -59,13 +51,11 @@ public final class PlanIndex {
         return e != null ? e : fallback(itemId, hasTag);
     }
 
-    /** Entry for a block id, or null. {@code hasTag} answers "is this block in tag X". */
     public LeavingEntry forBlock(String blockId, Predicate<String> hasTag) {
         LeavingEntry e = byBlock.get(blockId);
         return e != null ? e : fallback(blockId, hasTag);
     }
 
-    /** Entry for anything else from a namespace (entities, enchantments, components): only {@code mod:} applies. */
     public LeavingEntry forNamespace(String namespace) {
         return byMod.get(namespace);
     }

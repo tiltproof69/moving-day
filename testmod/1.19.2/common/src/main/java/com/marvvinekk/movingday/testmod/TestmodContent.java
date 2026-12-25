@@ -11,11 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Material;
 
-/**
- * Content of the "leaving" test mod (SPEC 7.1). Each loader calls the register methods in registry order
- * (blocks, items, block entity types) and exposes the machine and shared blocks through its
- * item interface.
- */
 public final class TestmodContent {
     public static final String MOD_ID = "movingday_testmod";
 
@@ -37,7 +32,6 @@ public final class TestmodContent {
         return new ResourceLocation(MOD_ID, path);
     }
 
-    /** The gadget's counter (1.19.2: an int in the item NBT, key {@code charge}). */
     public static final String CHARGE = "charge";
 
     public static int charge(ItemStack stack) {

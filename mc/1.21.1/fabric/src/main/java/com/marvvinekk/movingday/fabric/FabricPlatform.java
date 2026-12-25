@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 final class FabricPlatform implements Platform {
-    /** Set while our own simulated break runs, so our own warning listener ignores it. */
     static boolean simulating;
 
     private final ArchitecturyBreak architectury = ArchitecturyBreak.find();
@@ -68,13 +67,11 @@ final class FabricPlatform implements Platform {
         return s == null ? null : StorageInventory.read(s);
     }
 
-    /** Fluids only: Fabric has no energy API of its own (Team Reborn Energy is a third-party library). */
     @Override
     public boolean hasFluidOrEnergy(ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
         return FluidStorage.SIDED.find(level, pos, state, be, null) != null;
     }
 
-    /** R2 A10: Fabric's BEFORE invoker, and Architectury's BREAK when present (its own mixin path). */
     @Override
     public boolean simulateBreak(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         simulating = true;
@@ -89,11 +86,6 @@ final class FabricPlatform implements Platform {
         }
     }
 
-    /**
-     * {@code dev.architectury.event.events.common.BlockEvent.BREAK.invoker().breakBlock(level, pos, state, player,
-     * null)} via reflection (no compile dependency). Signature verified against Architectury 13.0.12 sources.
-     * If the call fails the block is treated as not allowed.
-     */
     private record ArchitecturyBreak(Object event, Method invoker, Method breakBlock, Method isFalse) {
         @Nullable
         static ArchitecturyBreak find() {

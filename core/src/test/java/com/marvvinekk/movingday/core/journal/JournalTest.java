@@ -42,7 +42,6 @@ class JournalTest {
         }
         try (Journal j = Journal.start(dir, "b2", "loaded", "console", null)) {
             j.record(block("packed", 2, List.of()));
-            // crash: no end record
         }
         List<Journal.Batch> all = Journal.readAll(dir);
         assertEquals(2, all.size());
@@ -66,7 +65,6 @@ class JournalTest {
         assertNotNull(b.start());
     }
 
-    /** Fake world: positions keyed by x. */
     static final class World implements Reconciler.WorldProbe {
         final Map<Long, Reconciler.SourceState> sources = new HashMap<>();
         final Map<Long, Boolean> crates = new HashMap<>();
@@ -85,12 +83,12 @@ class JournalTest {
     @Test
     void reconcileClassifiesWithoutReplaying() throws Exception {
         try (Journal j = Journal.start(dir, "b", "here", "op", null)) {
-            j.record(block("packed", 1, List.of(List.of(101L, 64L, 0L))));   // applied
-            j.record(block("packed", 2, List.of(List.of(102L, 64L, 0L))));   // not applied
-            j.record(block("packed", 3, List.of(List.of(103L, 64L, 0L))));   // crate missing → review
-            j.record(block("packed", 4, List.of()));                          // unloaded → pending
-            j.record(block("left", 5, List.of()));                            // no change
-            j.record(block("packed", 6, List.of(List.of(106L, 64L, 0L))));   // crate chunk unloaded
+            j.record(block("packed", 1, List.of(List.of(101L, 64L, 0L))));
+            j.record(block("packed", 2, List.of(List.of(102L, 64L, 0L))));
+            j.record(block("packed", 3, List.of(List.of(103L, 64L, 0L))));
+            j.record(block("packed", 4, List.of()));
+            j.record(block("left", 5, List.of()));
+            j.record(block("packed", 6, List.of(List.of(106L, 64L, 0L))));
             j.record(Json.obj("type", Journal.TYPE_BLOCK, "result", "packed", "pos", "garbage"));
         }
         World w = new World();

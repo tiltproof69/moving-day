@@ -3,10 +3,6 @@ package com.marvvinekk.movingday.core.conservation;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Splits a count into stack sizes of at most {@code min(maxStackSize, 64)} (R2 R9: pre-1.20.5 {@code Count} is a
- * byte, 1.20.5+ codecs accept 1..99, and storage mods can hand out far more than one stack per call).
- */
 public final class StackSplitter {
     public static final int HARD_CAP = 64;
 
@@ -32,7 +28,6 @@ public final class StackSplitter {
         return out;
     }
 
-    /** Number of slots {@code count} items need. */
     public static long slots(long count, int maxStackSize) {
         int cap = cap(maxStackSize);
         return (count + cap - 1) / cap;
